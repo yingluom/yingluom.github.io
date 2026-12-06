@@ -20,3 +20,27 @@ async function fillTotals(){
     document.querySelectorAll("#overview dd").forEach((e,i)=>e.textContent=fmt.format(values[i]));
 }
 void fillTotals().catch(()=>{document.querySelector("#overview [role=status]").hidden=false;});
+
+async function selectDownload() {
+    const link=document.querySelector("#browser-download");
+    const ua=navigator.userAgent;
+    if (/Firefox\//.test(ua) && !/Android|Mobile/.test(ua)) {
+        const response=await fetch("https://api.github.com/repos/yingluom/BilibiliSponsorBlock/releases/latest", {
+            credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)
+        });
+        if(!response.ok)return;
+        const release=await response.json();
+        const match=/^community-(\d+\.\d+\.\d+)$/.exec(release.tag_name);
+        if(!match||release.draft||release.prerelease)return;
+        const name="Firefox-BilibiliSponsorBlock-Community-"+match[1]+".zip";
+        const url="https://github.com/yingluom/BilibiliSponsorBlock/releases/download/"+release.tag_name+"/"+name;
+        if(!release.assets.some(a=>a.state==="uploaded"&&a.name===name&&a.browser_download_url===url))return;
+        link.href=url;link.textContent=link.dataset.firefox;
+    } else if (/Chrome\//.test(ua)&&! /Edg|OPR|Android|Mobile/.test(ua)) {
+        link.href="/d";link.textContent=link.dataset.chrome;
+    } else {
+        link.href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md";
+        link.textContent=link.dataset.other;
+    }
+}
+void selectDownload().catch(()=>{ /* Keep the release link when metadata is unavailable. */ });
