@@ -19,9 +19,29 @@ function setNumbers(selector, values) {
 }
 function renderTrend() {
     if (!data) return;
-    const rows = data.trend.slice(-Number(range.value)).reverse().map(item => {
+    const period = data.trend.slice(-Number(range.value));
+    const metric = document.querySelector("#metric");
+    const key = metric.value;
+    const maximum = Math.max(1,...period.filter(day=>day.available).map(day=>day[key]));
+    const bars = period.map(day=>{
+        const li=document.createElement("li");
+        const date=document.createElement("time");
+        date.dateTime=date.textContent=day.day;
+        const bar=document.createElement(day.available?"progress":"span");
+        const value=document.createElement("span");
+        if (day.available) {
+            bar.max=maximum;
+            bar.value=day[key];
+            bar.setAttribute("aria-label",day.day+" · "+metric.selectedOptions[0].textContent);
+            value.textContent=numbers.format(key==="savedMs"?day[key]/60000:day[key]);
+        } else value.textContent="—";
+        li.append(date,bar,value);
+        return li;
+    });
+    document.querySelector("#chart").replaceChildren(...bars);
+    const rows = period.slice().reverse().map(item => {
         const tr = document.createElement("tr");
-        const values = item.available ? [item.submissions,item.skips,item.savedMs/60000].map(n=>numbers.format(n)) : ["—","—","—"];
+        const values = item.available ? [item.submissions,item.contributors,item.skips,item.savedMs/60000].map(n=>numbers.format(n)) : ["—","—","—","—"];
         for (const value of [item.day,...values]) tr.insertCell().textContent=value;
         return tr;
     });
@@ -56,6 +76,7 @@ async function refresh() {
     } finally {button.disabled=false;}
 }
 button.addEventListener("click",refresh);
+document.querySelector("#metric").addEventListener("change",renderTrend);
 range.addEventListener("change",renderTrend);
 void refresh();
 
