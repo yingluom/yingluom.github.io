@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>空降助手 · 社群版</title><link rel="icon" type="image/png" href="/icon.png"><style>
+:root{color-scheme:light dark;--paper:#f6f8fc;--surface:#fff;--ink:#18253a;--muted:#4a5a70;--line:#dce4f1;--brand:#174aa6;--hero:#edf4ff;--focus:#175cd3}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem) 2.5rem;max-width:64rem;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:.22em}
+a:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+nav,footer,.links,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem}
+nav{padding:1rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+nav a[aria-current]{font-weight:700;text-decoration:none}
+nav .brand{display:inline-flex;align-items:center;gap:.45rem;flex:1 1 auto;color:var(--ink);font-weight:700;text-decoration:none}
+nav .brand img{flex:none}
+main{padding:1.5rem 0 1rem}
+.hero{background:var(--hero);border:1px solid var(--line);border-radius:1.5rem;padding:clamp(1.25rem,5vw,3rem);margin:0 0 1.75rem}
+h1,h2,h3{line-height:1.24;overflow-wrap:anywhere}
+h1{text-wrap:balance;font-size:clamp(2rem,5vw,3.6rem);max-width:24ch;letter-spacing:-.032em;margin:.35em 0}
+h2{font-size:1.22rem;margin:0 0 .65rem}
+h3{font-size:1rem;margin:0 0 .35rem}
+p{margin:.45rem 0;color:var(--muted);overflow-wrap:anywhere}
+.hero small{font-weight:650;color:var(--muted)}
+.lead{font-size:clamp(1rem,2vw,1.15rem);max-width:55ch;margin:.55rem 0 1.15rem}
+.actions a{padding:.55rem .9rem;border-radius:.65rem;font-weight:650}
+.actions .download{color:white;background:#194da7;text-decoration:none}
+.actions .trial{background:var(--surface);border:1px solid var(--line);text-decoration:none}
+main>section{margin:1.45rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}
+.panel,#demo,#support{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:1rem 1.1rem}
+.panel p,#demo p,#support p{margin-bottom:0}
+.credits,footer{border-top:1px solid var(--line);padding-top:1rem}
+footer{font-size:.9rem}
+@media(max-width:480px){nav .brand{flex-basis:100%}.actions{gap:.5rem}.hero{border-radius:1rem}}
+@media(prefers-color-scheme:dark){:root{--paper:#151a24;--surface:#1d2635;--ink:#edf2fb;--muted:#bac8db;--line:#344156;--brand:#aaccff;--hero:#1a2a45;--focus:#b9d5ff}}
+</style><nav aria-label="語言"><a class="brand" href="/zh-TW"><img src="/icon.png" width="32" height="32" alt="">空降助手 · 社群版</a><a href="/zh-CN" hreflang="zh-CN">简体中文</a><a href="/zh-TW" hreflang="zh-TW" aria-current="page">繁體中文</a><a href="/en" hreflang="en">English</a><a href="/ja" hreflang="ja">日本語</a></nav><main><section class="hero"><small>非官方社群維護版</small><h1>看 B 站，跳過已標記的贊助片段</h1><p class="lead">擴充功能會讀取社群提交的時間點。沒標記就照常播放，也可取消跳過。</p><div class="actions"><a class="download" href="/d">下載 Chrome 擴充功能</a><a class="trial" href="/v">試播</a><a href="/s">貢獻排行</a></div></section><section id="install"><h2>安裝與更新</h2><div class="grid"><div class="panel"><h3>首次安裝</h3><p>解壓縮 ZIP。開啟 chrome://extensions，啟用開發人員模式，選擇「載入未封裝項目」，選取含有 manifest.json 的資料夾。</p></div><div class="panel"><h3>更新已安裝的擴充功能</h3><p>更新時替換原資料夾內的檔案，再按「重新載入」。不必設定伺服器；目前尚未在 Chrome 線上應用程式商店上架。</p></div></div></section><section id="demo"><h2><a href="/v">試播影視颶風</a></h2><p>從 47 秒播放，約 51 秒時會自動跳到 65 秒。</p></section><section id="features"><h2>不只跳過</h2><div class="grid"><div class="panel"><h3>提交標記</h3><p>在播放器記錄片段起迄，預覽後提交。</p></div><div class="panel"><h3>一起修正</h3><p>在跳過提示中投票或修正分類，從彈出視窗查看自己的貢獻。</p></div></div></section><section id="support"><h2>回報與支援</h2><p>請附上 BV 號、分 P 和擴充功能版本。不要傳送 Cookie 或權杖。</p><a href="/i">回報問題</a></section><section class="credits"><h2>原始碼與致謝</h2><p class="links"><a href="/g">GitHub</a><a href="https://github.com/hanydd/BilibiliSponsorBlock">hanydd/BilibiliSponsorBlock</a><a href="https://sponsor.ajay.app/">SponsorBlock</a><a href="/u">查看服務狀態</a></p></section></main><footer><a href="/r">原始碼與發行版本</a><a href="/zh-TW/privacy">隱私說明</a><a href="/l">上游與授權</a></footer></html>
