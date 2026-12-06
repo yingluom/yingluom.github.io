@@ -1,24 +1,61 @@
 const button = document.querySelector("button");
 const status = document.querySelector('[role="status"]');
-const numbers = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 1 });
+const range = document.querySelector("#range");
+const locale = document.documentElement.lang;
+const numbers = new Intl.NumberFormat(locale, {maximumFractionDigits:1});
+const categoryLabels = {
+    sponsor:["赞助广告","贊助廣告","Sponsor","スポンサー"], selfpromo:["自我推广","自我推廣","Self-promotion","自己宣伝"],
+    intro:["片头","片頭","Intro","オープニング"], outro:["片尾","片尾","Outro","エンディング"],
+    interaction:["互动提醒","互動提醒","Interaction reminder","交流の呼びかけ"], filler:["闲聊","閒聊","Filler","雑談"],
+    preview:["预告与回顾","預告與回顧","Preview / recap","予告・振り返り"], padding:["填充","填充","Padding","余白"],
+    music_offtopic:["非音乐内容","非音樂內容","Non-music section","音楽以外"], poi_highlight:["精彩时刻","精彩時刻","Highlight","見どころ"],
+    exclusive_access:["抢先体验","搶先體驗","Exclusive access","先行公開"], jumpscare:["惊吓","驚嚇","Jump scare","びっくり演出"],
+    mute:["静音","靜音","Mute","ミュート"],
+};
+const languageIndex = ["zh-CN","zh-TW","en","ja"].indexOf(locale);
+let data;
+function setNumbers(selector, values) {
+    document.querySelectorAll(selector).forEach((cell,i)=>{cell.textContent=numbers.format(values[i]);});
+}
+function renderTrend() {
+    if (!data) return;
+    const rows = data.trend.slice(-Number(range.value)).reverse().map(item => {
+        const tr = document.createElement("tr");
+        const values = item.available ? [item.submissions,item.skips,item.savedMs/60000].map(n=>numbers.format(n)) : ["—","—","—"];
+        for (const value of [item.day,...values]) tr.insertCell().textContent=value;
+        return tr;
+    });
+    document.querySelector("tbody").replaceChildren(...rows);
+}
 async function refresh() {
-    button.disabled = true;
+    button.disabled=true;
     try {
-        const response = await fetch("https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/communityStats", {
-            credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(8000),
+        const response=await fetch("https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/overview",{
+            credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)
         });
         if (!response.ok) throw Error();
-        const { today, totals } = await response.json();
-        const values = [totals.skips, totals.savedMs, totals.contributors];
-        if (!values.every(value => Number.isFinite(value) && value >= 0) || !/^\d{4}-\d{2}-\d{2}$/.test(today)) throw Error();
-        values[1] /= 60000;
-        document.querySelectorAll("dd").forEach((cell, index) => { cell.textContent = numbers.format(values[index]); });
-        status.textContent = today + " · " + status.dataset.zone;
+        const next=await response.json();
+        const current=next.trend.at(-1);
+        if (!current.available || current.day!==next.today || next.trend.length!==14) throw Error();
+        data=next;
+        setNumbers("#daily dd",[current.skips,current.savedMs/60000,current.contributors]);
+        const all=data.totals;
+        setNumbers("#totals dd",[all.segments,all.contributors,all.skips,all.savedMs/60000]);
+        renderTrend();
+        const items=Object.entries(data.categories).sort((a,b)=>b[1]-a[1]).map(([category,n])=>{
+            const li=document.createElement("li");
+            const name=categoryLabels[category]?.[languageIndex] ?? category;
+            const bar=document.createElement("progress");
+            bar.max=all.segments||1;bar.value=n;bar.setAttribute("aria-label",name);
+            li.append(name,bar,numbers.format(n));return li;
+        });
+        document.querySelector("#categories").replaceChildren(...items);
+        status.textContent=data.today+" · "+status.dataset.zone;
     } catch {
-        status.textContent = status.dataset.error;
-    } finally {
-        button.disabled = false;
-    }
+        status.textContent=status.dataset.error;
+    } finally {button.disabled=false;}
 }
-button.addEventListener("click", refresh);
+button.addEventListener("click",refresh);
+range.addEventListener("change",renderTrend);
 void refresh();
+
