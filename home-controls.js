@@ -37,7 +37,7 @@ async function selectDownload() {
         if(!release.assets.some(a=>a.state==="uploaded"&&a.name===name&&a.browser_download_url===url))return;
         link.href=url;link.textContent=link.dataset.firefox;
     } else if (/Chrome\//.test(ua)&&! /Edg|OPR|Android|Mobile/.test(ua)) {
-        link.href="/d";link.textContent=link.dataset.chrome;
+        link.href=document.querySelector("a.download").href;link.textContent=link.dataset.chrome;
     } else {
         link.href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md";
         link.textContent=link.dataset.other;
