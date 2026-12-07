@@ -62,12 +62,13 @@ async function refresh() {
         const all=data.totals;
         setNumbers("#totals dd",[all.segments,all.contributors,all.skips,all.savedMs/60000]);
         renderTrend();
+        const share=new Intl.NumberFormat(locale,{style:"percent",maximumFractionDigits:1});
         const items=Object.entries(data.categories).sort((a,b)=>b[1]-a[1]).map(([category,n])=>{
             const li=document.createElement("li");
             const name=categoryLabels[category]?.[languageIndex] ?? category;
             const bar=document.createElement("progress");
             bar.max=all.segments||1;bar.value=n;bar.setAttribute("aria-label",name);
-            li.append(name,bar,numbers.format(n));return li;
+            li.append(name,bar,all.segments ? numbers.format(n)+" · "+share.format(n/all.segments) : numbers.format(n));return li;
         });
         document.querySelector("#categories").replaceChildren(...items);
         status.textContent=data.today+" · "+status.dataset.zone;
