@@ -1,0 +1,51 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>稼働状況</title><link rel="icon" href="/icon.png"><style>
+:root{color-scheme:light dark;--paper:#f1f5ef;--surface:#fff;--ink:#213d38;--muted:#486159;--line:#c5d6cb;--brand:#215e50;--hero:#daeae1;--focus:#306c60}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem) 2.5rem;max-width:64rem;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+a{color:var(--brand);text-underline-offset:.22em}
+:is(a,button,summary,select):focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+nav,footer,.links,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem}
+nav{padding:1rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+nav a[aria-current]{font-weight:700;text-decoration:none}
+nav .brand{display:inline-flex;align-items:center;gap:.45rem;flex:1 1 auto;color:var(--ink);font-weight:700;text-decoration:none}
+nav .brand img{flex:none}
+main{padding:1.5rem 0 1rem}
+.hero{background:linear-gradient(125deg,var(--hero),color-mix(in srgb,var(--hero) 77%,#b6a8cf));border:1px solid var(--line);border-radius:1.5rem;padding:clamp(1.25rem,5vw,3rem);margin:0 0 1.75rem}
+h1,h2,h3{line-height:1.24;overflow-wrap:anywhere}
+h1{text-wrap:balance;font-size:clamp(2rem,5vw,3.6rem);max-width:24ch;letter-spacing:-.032em;margin:.35em 0}
+h2{font-size:1.22rem;margin:0 0 .65rem}
+h3{font-size:1rem;margin:0 0 .35rem}
+p{margin:.45rem 0;color:var(--muted);overflow-wrap:anywhere}
+.hero small{font-weight:650;color:var(--muted)}
+.lead{font-size:clamp(1rem,2vw,1.15rem);max-width:55ch;margin:.55rem 0 1.15rem}
+.actions a{padding:.55rem .9rem;border-radius:.65rem;font-weight:650}
+.actions .download{color:#fff;background:#365e51;text-decoration:none}
+.actions .trial{background:var(--surface);border:1px solid var(--line);text-decoration:none}
+main>section{margin:1.45rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}
+.panel,#demo,#support{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:1rem 1.1rem}
+.panel p,#demo p,#support p{margin-bottom:0}
+.credits,footer{border-top:1px solid var(--line);padding-top:1rem}
+.demo-preview summary{cursor:pointer;color:var(--brand);font-weight:600}.demo-preview video{display:block;width:100%;max-width:52rem;margin:.8rem auto;border-radius:.7rem;background:#111}footer{font-size:.9rem}
+@media(max-width:480px){nav .brand{flex-basis:100%}.actions{gap:.5rem}.hero{border-radius:1rem}}
+@media(prefers-color-scheme:dark){:root{--paper:#203338;--surface:#2b4448;--ink:#f1f7ed;--muted:#d0ded6;--line:#587275;--brand:#aee4d2;--hero:#314d50;--focus:#d5cfef}}
+:root[data-theme="light"]{color-scheme:light;--paper:#f1f5ef;--surface:#fff;--ink:#213d38;--muted:#486159;--line:#c5d6cb;--brand:#215e50;--hero:#daeae1;--focus:#306c60}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#203338;--surface:#2b4448;--ink:#f1f7ed;--muted:#d0ded6;--line:#587275;--brand:#aee4d2;--hero:#314d50;--focus:#d5cfef}
+.skip{position:absolute;left:-999em}.skip:focus{position:static}#overview dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1rem}#overview dd{margin:0;font-size:1.5rem;font-weight:650}#overview dl div{padding:1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface)}#overview dd{font-variant-numeric:tabular-nums}select{font:inherit;color:inherit;background:var(--surface)}
+button,select,summary{font:inherit}button,summary,select{cursor:pointer}
+select,button{border:1px solid var(--line);border-radius:.6rem;padding:.4rem .65rem;color:var(--ink);background:var(--surface)}
+nav .languages{position:relative}nav .languages summary{color:var(--brand)}
+.languages>div{position:absolute;z-index:2;min-width:max-content;right:0;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:.7rem;padding:.35rem}
+.languages a{padding:.3rem .65rem}
+#install details{margin:.7rem 0}#overview dt{color:var(--muted)}#overview dd{font-size:clamp(1.15rem,4vw,1.65rem);overflow-wrap:anywhere}
+.service{max-width:44rem;margin:auto}.service h2{margin-top:1.8rem}
+.service ul{padding:0;list-style:none;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.service li{display:flex;justify-content:space-between;gap:1em;padding:.9em 1em;align-items:center}.service li+li{border-top:1px solid var(--line)}
+.service output{font-variant-numeric:tabular-nums}.service output[data-ok="true"]{color:var(--brand)}.service output[data-ok="false"]{font-weight:700}
+@media(max-width:480px){#overview dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}nav{gap:.45rem .8rem}.languages>div{right:auto;left:0}}
+</style>
+<nav><a class="brand" href="/ja/"><img src="/icon.png" alt="" width="30" height="30">ホーム</a><a href="/ja/c/">コミュニティ統計</a><a href="https://github.com/yingluom/BilibiliSponsorBlock/actions/workflows/service-health.yml">検査履歴</a><select id="theme"></select></nav>
+<main class="service"><h1>稼働状況</h1><p>ブラウザーから各サービスを確認します。所要時間には通信の往復時間が含まれます。</p>
+<ul><li>サービスの応答<output id="ready">—</output></li><li>動画区間の取得<output id="segments">—</output></li><li>統計と分類の集計<output id="overview">—</output></li></ul>
+<button type="button">再確認</button><p role="status" id="current" data-checking="確認中…" data-healthy="正常" data-failed="異常" data-offline="接続失敗" data-passed="項目が正常"></p>
+<h2>直近の定期検査</h2><p id="scheduled" role="status" data-empty="定期検査の記録はまだありません。" data-success="成功" data-failure="失敗" data-running="実行中" data-late="前回の実行から1時間以上経過しています" data-unavailable="記録を取得できません。検査履歴を確認してください。">確認中…</p></main><script type="module" src="/service-status.js"></script></html>

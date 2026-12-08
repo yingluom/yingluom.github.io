@@ -1,3 +1,4 @@
+import "./theme.js";
 const button = document.querySelector("button");
 const status = document.querySelector('[role="status"]');
 const range = document.querySelector("#range");
