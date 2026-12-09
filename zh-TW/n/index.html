@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>節點測速</title><link rel="icon" href="/icon.png"><style>
+:root{color-scheme:light dark;--paper:#f1f5ef;--surface:#fff;--ink:#213d38;--muted:#486159;--line:#c5d6cb;--brand:#215e50;--brand-ink:#fff;--hero:#daeae1;--focus:#306c60;--soft:#e7efe5;--shadow:0 2px 10px rgba(33,61,56,.05)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem) 2.5rem;max-width:66rem;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-underline-offset:.22em}
+:is(a,button,summary,select,input):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+nav,footer,.links,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+nav{padding:1rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+nav a:not(.brand){padding:.32rem .68rem;border-radius:.55rem;text-decoration:none;color:var(--ink);font-weight:500;transition:background-color .15s ease,color .15s ease}
+nav a:not(.brand):hover{background:var(--soft);color:var(--brand);opacity:1}
+nav a[aria-current]{font-weight:700;background:var(--soft);color:var(--brand);text-decoration:none}
+nav .brand{display:inline-flex;align-items:center;gap:.5rem;flex:1 1 auto;color:var(--ink);font-weight:700;text-decoration:none;font-size:1rem}
+nav .brand img{flex:none;border-radius:.45rem}
+main{padding:1.75rem 0 1.25rem}
+.hero{background:linear-gradient(128deg,var(--hero),color-mix(in srgb,var(--hero) 74%,#b6a8cf));border:1px solid var(--line);border-radius:1.5rem;padding:clamp(1.5rem,5vw,3.25rem);margin:0 0 2rem;box-shadow:var(--shadow)}
+h1,h2,h3{line-height:1.24;overflow-wrap:anywhere}
+h1{text-wrap:balance;font-size:clamp(2rem,4.8vw,3.45rem);max-width:28ch;letter-spacing:-.032em;margin:.42em 0 .35em}
+h2{font-size:1.25rem;margin:0 0 .75rem;letter-spacing:-.01em}
+h3{font-size:1.02rem;margin:0 0 .4rem}
+p{margin:.45rem 0;color:var(--muted);overflow-wrap:anywhere}
+.hero small{display:inline-flex;align-items:center;padding:.24rem .78rem;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,transparent);font-size:.82rem;font-weight:650;color:var(--brand)}
+.lead{font-size:clamp(1.02rem,2vw,1.15rem);max-width:56ch;margin:.6rem 0 1.35rem}
+.actions a{display:inline-flex;align-items:center;gap:.35rem;padding:.62rem 1.15rem;border-radius:.75rem;font-weight:650;transition:transform .14s ease,opacity .15s ease,border-color .15s ease}
+.actions a:hover{transform:translateY(-1px);opacity:.95}
+.actions .download{color:var(--brand-ink);background:var(--brand);text-decoration:none;box-shadow:0 2px 8px rgba(33,94,80,.18)}
+.actions .trial{background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.actions .trial:hover{border-color:var(--brand)}
+main>section{margin:1.75rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.9rem}
+.panel,#demo,#support{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.15rem 1.25rem}
+.panel,#demo,#support,.service ul,#overview dl div{box-shadow:var(--shadow)}
+a{transition:opacity .15s ease}a:hover{opacity:.88}
+button{transition:border-color .15s ease,background-color .15s ease}button:hover:not(:disabled){border-color:var(--brand)}
+.panel p,#demo p,#support p{margin-bottom:0}
+.panel>a,#support>a{display:inline-block;margin-top:.65rem;font-weight:600}
+.credits,footer{border-top:1px solid var(--line);padding-top:1.1rem}
+.demo-preview{margin-top:.75rem}
+.demo-preview summary{cursor:pointer;color:var(--brand);font-weight:600}.demo-preview video{display:block;width:100%;max-width:52rem;margin:.85rem auto 0;border-radius:.85rem;background:#111;border:1px solid var(--line)}footer{font-size:.9rem}
+@media(max-width:480px){nav .brand{flex-basis:100%}.actions{gap:.5rem}.hero{border-radius:1.1rem}}
+@media(prefers-color-scheme:dark){:root{--paper:#203338;--surface:#2b4448;--ink:#f1f7ed;--muted:#d0ded6;--line:#587275;--brand:#aee4d2;--brand-ink:#1a2e32;--hero:#314d50;--focus:#d5cfef;--soft:#335055;--shadow:0 2px 12px rgba(0,0,0,.18)}}
+:root[data-theme="light"]{color-scheme:light;--paper:#f1f5ef;--surface:#fff;--ink:#213d38;--muted:#486159;--line:#c5d6cb;--brand:#215e50;--brand-ink:#fff;--hero:#daeae1;--focus:#306c60;--soft:#e7efe5;--shadow:0 2px 10px rgba(33,61,56,.05)}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#203338;--surface:#2b4448;--ink:#f1f7ed;--muted:#d0ded6;--line:#587275;--brand:#aee4d2;--brand-ink:#1a2e32;--hero:#314d50;--focus:#d5cfef;--soft:#335055;--shadow:0 2px 12px rgba(0,0,0,.18)}
+.skip{position:absolute;left:-999em}.skip:focus{position:static}#overview dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.9rem}#overview dd{margin:.2rem 0 0;font-size:1.5rem;font-weight:700}#overview dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--surface)}#overview dd{font-variant-numeric:tabular-nums}select{font:inherit;color:inherit;background:var(--surface)}
+button,select,summary{font:inherit}button,summary,select{cursor:pointer}
+select,button{border:1px solid var(--line);border-radius:.6rem;padding:.4rem .7rem;color:var(--ink);background:var(--surface)}
+nav .languages{position:relative}nav .languages summary{color:var(--brand);padding:.28rem .55rem;border-radius:.5rem;list-style-position:inside}
+.languages>div{position:absolute;z-index:2;min-width:max-content;right:0;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:.75rem;padding:.35rem;box-shadow:var(--shadow)}
+.languages a{padding:.35rem .7rem;border-radius:.45rem;text-decoration:none}
+.languages a:hover{background:var(--soft)}
+#install details{margin:.85rem 0 .45rem}#overview dt{color:var(--muted);font-size:.9rem}#overview dd{font-size:clamp(1.2rem,4vw,1.65rem);overflow-wrap:anywhere}
+.service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem)}.service h2{margin-top:1.8rem}
+.service ul{padding:0;list-style:none;border:1px solid var(--line);border-radius:1rem;background:var(--surface);overflow:hidden}
+.service li{display:flex;justify-content:space-between;gap:1em;padding:.95em 1.15em;align-items:center}.service li+li{border-top:1px solid var(--line)}
+.service output{font-variant-numeric:tabular-nums;font-weight:600;padding:.2rem .65rem;border-radius:999px;background:var(--soft)}.service output[data-ok="true"]{color:var(--brand)}.service output[data-ok="false"]{font-weight:700;color:#c23b43;background:color-mix(in srgb,#c23b43 12%,var(--surface))}
+@media(max-width:480px){#overview dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}nav{gap:.4rem .6rem}.languages>div{right:auto;left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none !important}}
+
+.speedtest-main{max-width:60rem}
+.speedtest-controls,.speedtest-add{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;align-items:center}
+.speedtest-controls button{font-weight:600}
+#runSpeedtest,#addNodeForm button{background:var(--brand);color:var(--brand-ink);border-color:transparent;font-weight:650}
+#runSpeedtest:hover:not(:disabled),#addNodeForm button:hover:not(:disabled){opacity:.9}
+button:disabled{opacity:.5;cursor:not-allowed}
+.speedtest-add input{flex:1 1 18rem;min-width:0;padding:.48rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink);font:inherit}
+#speedtestStatus{min-height:1.5em;font-size:.92rem;color:var(--muted)}
+.speedtest-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow-x:auto;box-shadow:var(--shadow)}
+.speedtest-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.speedtest-table th,.speedtest-table td{padding:.8rem 1rem;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+.speedtest-table th{font-size:.86rem;font-weight:650;color:var(--muted);background:color-mix(in srgb,var(--soft) 55%,var(--surface));white-space:nowrap}
+.speedtest-table td:nth-child(2),.speedtest-table td:nth-child(3),.speedtest-table td:nth-child(4),.speedtest-table td:nth-child(5),.speedtest-table td:nth-child(6){white-space:nowrap}
+.speedtest-table td:first-child code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;word-break:break-all}
+.speedtest-table tr:last-child td{border-bottom:none}
+.speedtest-table tr[data-fastest="true"]{background:color-mix(in srgb,var(--hero) 48%,var(--surface))}
+.latency-cell{display:inline-flex;align-items:center;gap:.5rem}
+.latency-meter{display:inline-block;width:3.2rem;height:.38rem;border-radius:999px;background:var(--soft);overflow:hidden}
+.latency-meter>i{display:block;height:100%;border-radius:999px;background:var(--brand)}
+.latency-meter[data-tier="mid"]>i{background:#c58a1c}
+.latency-meter[data-tier="slow"]>i{background:#c23b43}
+.speedtest-badge{display:inline-flex;align-items:center;gap:.32rem;padding:.2rem .65rem;border-radius:999px;font-size:.82rem;font-weight:650;border:1px solid var(--line);white-space:nowrap}
+.speedtest-badge[data-state="fastest"]{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+.speedtest-badge[data-state="ok"]{color:var(--brand);border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface))}
+.speedtest-badge[data-state="offline"]{color:var(--muted);background:var(--soft)}
+.speedtest-actions{display:flex;flex-wrap:nowrap;gap:.45rem}
+.speedtest-actions button{padding:.32rem .7rem;font-size:.85rem;white-space:nowrap}
+@media(max-width:680px){.speedtest-table thead{display:none}.speedtest-table tr{display:grid;gap:.25rem;padding:.75rem .25rem;border-bottom:1px solid var(--line)}.speedtest-table tr:last-child{border-bottom:none}.speedtest-table td{border-bottom:none;padding:.18rem .8rem;white-space:normal}}
+</style>
+<nav><a class="brand" href="/zh-TW/"><img src="/icon.png" alt="" width="30" height="30">首頁</a><a href="/zh-TW/c/">社群資料</a><a href="/zh-TW/u/">服務狀態</a><a href="/s">貢獻排行</a><select id="theme"></select></nav>
+<main class="service speedtest-main"><h1>節點測速</h1><p>從你的瀏覽器直連各節點測試 /api/ready 與真實片段查詢耗時，結果僅儲存在本機，不回傳任何資料。</p>
+<div class="speedtest-controls">
+<button type="button" id="runSpeedtest">開始測速</button>
+<button type="button" id="copyFastest" disabled>複製最快節點</button>
+<button type="button" id="copyJson" disabled>複製排序 JSON</button>
+<button type="button" id="resetNodes">恢復預設節點</button>
+</div>
+<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" type="url" placeholder="新增自訂或鏡像節點（如 http://127.0.0.1:8765/readonly 或 https://...）" aria-label="新增自訂或鏡像節點（如 http://127.0.0.1:8765/readonly 或 https://...）" required><button type="submit">新增並測速</button></form>
+<p role="status" id="speedtestStatus" data-testing="測速中…" data-copied="已複製" data-json-hint="複製的 JSON 已依查詢延遲由低到高排序，可直接用於自建或第三方用戶端。"></p>
+<div class="speedtest-card"><table class="speedtest-table" data-role-primary="官方主站" data-role-mirror="本機 / NAS 鏡像" data-role-custom="自訂節點" data-fastest="最快推薦" data-ok="可用" data-offline="未就緒 / 無法連線" data-copy="複製網址" data-copied="已複製" data-remove="移除">
+<thead><tr><th>節點</th><th>類型</th><th>就緒</th><th>查詢</th><th>狀態</th><th>操作</th></tr></thead>
+<tbody id="speedtestBody"></tbody>
+</table></div>
+</main><script type="module" src="/speedtest.js"></script></html>
