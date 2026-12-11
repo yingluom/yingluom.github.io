@@ -8,29 +8,73 @@ async function fillTotals(){
     const fmt=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:1});
     document.querySelectorAll("#overview dd").forEach((e,i)=>e.textContent=fmt.format(values[i]));
 }
-void fillTotals().catch(()=>{document.querySelector("#overview [role=status]").hidden=false;});
+void fillTotals().catch(()=>{
+    const status=document.querySelector("#overview [role=status]");
+    if(status)status.hidden=false;
+});
 
-async function selectDownload() {
+function selectDownload() {
     const link=document.querySelector("#browser-download");
+    if(!link)return;
     const ua=navigator.userAgent;
-    if (/Firefox\//.test(ua) && !/Android|Mobile/.test(ua)) {
-        link.href="/r";link.textContent=link.dataset.firefox;
-        const response=await fetch("https://api.github.com/repos/yingluom/BilibiliSponsorBlock/releases/latest", {
-            credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)
-        });
-        if(!response.ok)return;
-        const release=await response.json();
-        const match=/^community-(\d+\.\d+\.\d+)$/.exec(release.tag_name);
-        if(!match||release.draft||release.prerelease)return;
-        const name="Firefox-BilibiliSponsorBlock-Community-"+match[1]+".zip";
-        const url="https://github.com/yingluom/BilibiliSponsorBlock/releases/download/"+release.tag_name+"/"+name;
-        if(!release.assets.some(a=>a.state==="uploaded"&&a.name===name&&a.browser_download_url===url))return;
-        link.href=url;link.textContent=link.dataset.firefox;
-    } else if (/Chrome\//.test(ua)&&! /Edg|OPR|Android|Mobile/.test(ua)) {
-        link.href=link.dataset.store;link.textContent=link.dataset.chrome;
+    if (/Firefox\//.test(ua)) {
+        link.href=link.dataset.firefoxStore;
+        link.textContent=link.dataset.firefox;
+    } else if (/Edg\//.test(ua)&&!/Android|Mobile/.test(ua)) {
+        link.href=link.dataset.store;
+        link.textContent=link.dataset.edge;
+    } else if (/Chrome\//.test(ua)&&!/Edg|OPR|Android|Mobile/.test(ua)) {
+        link.href=link.dataset.store;
+        link.textContent=link.dataset.chrome;
     } else {
-        link.href="https://github.com/yingluom/BilibiliSponsorBlock/blob/community-maintained/COMPATIBILITY.md";
+        link.href="/k";
         link.textContent=link.dataset.other;
     }
 }
-void selectDownload().catch(()=>{ /* Keep the release link when metadata is unavailable. */ });
+selectDownload();
+
+function initPlayerDemo(){
+    const demo=document.querySelector("#player-demo");
+    if(!demo)return;
+    const playhead=demo.querySelector("#demo-playhead");
+    const timeEl=demo.querySelector("#demo-time");
+    const statusEl=demo.querySelector("#demo-status");
+    const undoBtn=demo.querySelector("#demo-undo");
+    const replayBtn=demo.querySelector("#demo-replay");
+    const rows=[...demo.querySelectorAll(".cue-row[data-seg]")];
+    const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+    let active={id:"sponsor",start:24,end:52,label:"赞助/恰饭",color:"#16a34a"},undone=false;
+    const render=(sec,label,isUndo)=>{
+        playhead.style.left=`${Math.max(0,Math.min(100,(sec/120)*100)).toFixed(2)}%`;
+        timeEl.textContent=`${fmt(sec)} / 02:00`;
+        const short=label.split("·")[0].trim();
+        if(isUndo){
+            statusEl.textContent=`${short} · ${fmt(active.start)} → ${fmt(active.end)}`;
+            if(undoBtn)undoBtn.textContent=`${fmt(active.start)} ↺`;
+        }else{
+            const saved=Math.max(1,Math.round(active.end-active.start));
+            statusEl.textContent=`${short} · -${saved}s (${fmt(active.start)} → ${fmt(active.end)})`;
+            if(undoBtn&&undoBtn.dataset.undoLabel)undoBtn.textContent=undoBtn.dataset.undoLabel;
+        }
+        rows.forEach(b=>b.classList.toggle("active",b.dataset.seg===active.id));
+    };
+    const trigger=(el)=>{
+        active={id:el.dataset.seg,start:Number(el.dataset.start),end:Number(el.dataset.end),label:el.dataset.label,color:el.dataset.color};
+        undone=false;
+        render(active.end,active.label,false);
+    };
+    demo.querySelectorAll("[data-seg]").forEach(el=>el.addEventListener("click",()=>trigger(el)));
+    if(undoBtn){
+        undoBtn.addEventListener("click",()=>{
+            undone=!undone;
+            render(undone?active.start:active.end,active.label,undone);
+        });
+    }
+    if(replayBtn){
+        replayBtn.addEventListener("click",()=>{
+            const def=rows[1]||rows[0];
+            if(def)trigger(def);
+        });
+    }
+}
+initPlayerDemo();
