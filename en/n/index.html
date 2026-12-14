@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){
   :root{
     --paper:#121210;--surface:#181816;--card:#1D1D1A;--soft:#262622;--line:#302F2A;
-    --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#ffffff;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
+    --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#121210;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
     --cta-bg:#F2EFE9;--cta-ink:#121210;--focus:#4DA3FF;
     --shadow:0 2px 12px rgba(0,0,0,.28);
   }
@@ -25,7 +25,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#121210;--surface:#181816;--card:#1D1D1A;--soft:#262622;--line:#302F2A;
-  --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#ffffff;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
+  --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#121210;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
   --cta-bg:#F2EFE9;--cta-ink:#121210;--focus:#4DA3FF;
   --shadow:0 2px 12px rgba(0,0,0,.28);
 }
@@ -229,9 +229,7 @@ main>section,.split-band{margin:2.6rem 0}
 }
 .spec-item{
   padding-top:.9rem;border-top:2px solid var(--line);
-  display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.65rem;align-items:start;
 }
-.spec-num{font:700 .88rem/1.3 var(--mono);color:var(--brand);padding-top:.12rem}
 .spec-item h3{font-size:1rem;margin:0 0 .28rem}
 .spec-item p{margin:0;color:var(--muted);font-size:.9rem}
 
@@ -273,6 +271,21 @@ footer a:hover{color:var(--ink)}
 #overview:not(.metric-band) dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);box-shadow:var(--shadow)}
 .skip{position:absolute;left:-999em}.skip:focus{position:static}
 .service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem);margin-left:0}.service h2{margin-top:1.8rem}
+.service #scheduled[data-late-run] {color:var(--signal);font-weight:600}
+.service #scheduled a{font-weight:400}
+#check-window{margin:1.4rem 0}
+#check-strip{display:grid;grid-template-columns:repeat(48,1fr);gap:clamp(1px,.24vw,4px);margin:.6rem 0}
+#check-strip span{height:1.6rem;border-radius:3px;background:var(--line)}
+#check-strip span[data-ok="true"]{background:var(--brand)}
+#check-strip span[data-ok="false"]{background:var(--signal)}
+#window-result{font-variant-numeric:tabular-nums}
+.window-note{font-size:.9rem;color:var(--muted)}
+#self-checks summary{cursor:pointer;color:var(--brand);font-weight:600}
+#self-checks table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.88rem;overflow-wrap:anywhere}
+#self-checks th,#self-checks td{text-align:center;border-bottom:1px solid var(--line);padding:.62rem .25rem}
+#self-checks :is(th,td):first-child{text-align:start;width:31%;font-variant-numeric:tabular-nums}
+#self-checks td[data-ok="false"]{color:var(--signal);font-weight:700}
+@media(max-width:480px){#self-checks table{font-size:.8rem}}
 .service ul{padding:0;list-style:none;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;box-shadow:var(--shadow)}
 .service li{display:flex;justify-content:space-between;gap:1em;padding:.95em 1.15em;align-items:center}.service li+li{border-top:1px solid var(--line)}
 .service output{font-variant-numeric:tabular-nums;font-weight:600;padding:.2rem .65rem;border-radius:4px;background:var(--soft)}.service output[data-ok="true"]{color:var(--brand)}.service output[data-ok="false"]{font-weight:700;color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--card))}
@@ -286,7 +299,10 @@ footer a:hover{color:var(--ink)}
   .metric-band dl>div:nth-child(3){border-left:none;border-top:1px solid var(--line)}
   .metric-band dl>div:nth-child(4){border-top:1px solid var(--line)}
   .dir-list li{flex-direction:column;align-items:flex-start}
+  nav{position:static;gap:.25rem}
   nav .brand{flex-basis:100%}
+  nav .languages>div{right:auto;left:0}
+  .service{padding-top:1rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
 
@@ -297,7 +313,8 @@ footer a:hover{color:var(--ink)}
 #runSpeedtest:hover:not(:disabled),#addNodeForm button:hover:not(:disabled){opacity:.9}
 button:disabled{opacity:.5;cursor:not-allowed}
 .speedtest-add input{flex:1 1 18rem;min-width:0;padding:.48rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink);font:inherit}
-#speedtestStatus{min-height:1.5em;font-size:.92rem;color:var(--muted)}
+#speedtestStatus textarea{display:block;max-width:100%;width:100%;min-height:6rem}
+#speedtestStatus{overflow-wrap:anywhere;min-height:1.5em;font-size:.92rem;color:var(--muted)}
 .speedtest-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow-x:auto;box-shadow:var(--shadow)}
 .speedtest-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .speedtest-table th,.speedtest-table td{padding:.8rem 1rem;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
@@ -318,6 +335,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .speedtest-actions{display:flex;flex-wrap:nowrap;gap:.45rem}
 .speedtest-actions button{padding:.32rem .7rem;font-size:.85rem;white-space:nowrap}
 @media(max-width:680px){.speedtest-table thead{display:none}.speedtest-table tr{display:grid;gap:.25rem;padding:.75rem .25rem;border-bottom:1px solid var(--line)}.speedtest-table tr:last-child{border-bottom:none}.speedtest-table td{border-bottom:none;padding:.18rem .8rem;white-space:normal}}
+@media(max-width:680px){
+    .speedtest-table,.speedtest-table tbody{display:block}
+    .speedtest-table tr{grid-template-columns:minmax(0,1fr)}
+    .speedtest-table td:not(:first-child):not(:last-child){display:flex;align-items:center;justify-content:space-between;gap:.5rem;white-space:normal;flex-wrap:wrap}
+    .speedtest-table td:not(:first-child):not(:last-child)::before{content:attr(data-label);font-size:.86rem;color:var(--muted)}
+    .speedtest-actions{flex-wrap:wrap}
+    .speedtest-badge{white-space:normal}
+}
 </style>
 <nav><a class="brand" href="/en/"><img src="/icon.png" alt="" width="30" height="30">Home</a><a href="/en/c/">Community data</a><a href="/en/u/">Service status</a><a href="/s">Leaderboard</a><select id="theme"></select></nav>
 <main class="service speedtest-main"><h1>Node speedtest</h1><p>Measures /api/ready and segment lookup latency directly from your browser. Everything stays local; nothing is uploaded.</p>
@@ -328,7 +353,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" id="resetNodes">Reset list</button>
 </div>
 <form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" type="url" placeholder="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" aria-label="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" required><button type="submit">Add & test</button></form>
-<p role="status" id="speedtestStatus" data-testing="Testing…" data-copied="Copied" data-json-hint="Copied JSON is sorted by lookup latency from fastest to slowest for custom clients."></p>
+<p role="status" id="speedtestStatus" data-manual-copy="Copy the selected text below." data-testing="Testing…" data-copied="Copied" data-json-hint="Copied JSON is sorted by lookup latency from fastest to slowest for custom clients."></p>
 <div class="speedtest-card"><table class="speedtest-table" data-role-primary="Official primary" data-role-mirror="Local / NAS mirror" data-role-custom="Custom node" data-fastest="Fastest" data-ok="Available" data-offline="Unreachable" data-copy="Copy URL" data-copied="Copied" data-remove="Remove">
 <thead><tr><th>Node</th><th>Role</th><th>Ready</th><th>Lookup</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="speedtestBody"></tbody>

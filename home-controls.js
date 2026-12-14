@@ -1,10 +1,12 @@
 import "./theme.js";
+import { apiBase, validOverview } from "./health-check.mjs";
 async function fillTotals(){
-    const response=await fetch("https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/overview",{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(8000)});
+    const response=await fetch(apiBase+"overview",{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(8000)});
     if(!response.ok)throw Error();
-    const {totals}=await response.json();
+    const data=await response.json();
+    if(!validOverview(data))throw Error();
+    const {totals}=data;
     const values=[totals.segments,totals.contributors,totals.skips,totals.savedMs/60000];
-    if(!values.every(n=>Number.isFinite(n)&&n>=0))throw Error();
     const fmt=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:1});
     document.querySelectorAll("#overview dd").forEach((e,i)=>e.textContent=fmt.format(values[i]));
 }
@@ -43,14 +45,17 @@ function initPlayerDemo(){
     const replayBtn=demo.querySelector("#demo-replay");
     const rows=[...demo.querySelectorAll(".cue-row[data-seg]")];
     const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
-    let active={id:"sponsor",start:24,end:52,label:"赞助/恰饭",color:"#16a34a"},undone=false;
+    const initial = demo.querySelector(".cue-row.active") || rows[0];
+    if (!initial) return;
+    const readRow = el => ({ id: el.dataset.seg, start: Number(el.dataset.start), end: Number(el.dataset.end), label: el.dataset.label });
+    let active = readRow(initial), undone = false;
     const render=(sec,label,isUndo)=>{
         playhead.style.left=`${Math.max(0,Math.min(100,(sec/120)*100)).toFixed(2)}%`;
         timeEl.textContent=`${fmt(sec)} / 02:00`;
         const short=label.split("·")[0].trim();
         if(isUndo){
             statusEl.textContent=`${short} · ${fmt(active.start)} → ${fmt(active.end)}`;
-            if(undoBtn)undoBtn.textContent=`${fmt(active.start)} ↺`;
+            if(undoBtn)undoBtn.textContent=`→ ${fmt(active.end)}`;
         }else{
             const saved=Math.max(1,Math.round(active.end-active.start));
             statusEl.textContent=`${short} · -${saved}s (${fmt(active.start)} → ${fmt(active.end)})`;
@@ -59,7 +64,7 @@ function initPlayerDemo(){
         rows.forEach(b=>b.classList.toggle("active",b.dataset.seg===active.id));
     };
     const trigger=(el)=>{
-        active={id:el.dataset.seg,start:Number(el.dataset.start),end:Number(el.dataset.end),label:el.dataset.label,color:el.dataset.color};
+        active=readRow(el);
         undone=false;
         render(active.end,active.label,false);
     };
@@ -72,8 +77,7 @@ function initPlayerDemo(){
     }
     if(replayBtn){
         replayBtn.addEventListener("click",()=>{
-            const def=rows[1]||rows[0];
-            if(def)trigger(def);
+            trigger(initial);
         });
     }
 }

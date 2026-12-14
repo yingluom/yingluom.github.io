@@ -17,6 +17,22 @@ const table = document.querySelector(".speedtest-table");
 const tbody = document.getElementById("speedtestBody");
 
 let latestResults = [];
+let runId = 0;
+const columnLabels = Array.from(table.querySelectorAll("th"), cell => cell.textContent);
+
+async function copyResult(text, message) {
+    try {
+        await navigator.clipboard.writeText(text);
+        statusLine.textContent = message;
+    } catch {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.readOnly = true;
+        field.setAttribute("aria-label", table.dataset.copy);
+        statusLine.replaceChildren(statusLine.dataset.manualCopy, field);
+        field.select();
+    }
+}
 
 function normalizeAddress(raw) {
     const url = new URL(raw.trim());
@@ -45,7 +61,11 @@ function getNodes() {
         .map((addr) => {
             try { return normalizeAddress(addr); } catch { return null; }
         })
-        .filter((addr) => addr && !seen.has(addr))
+        .filter((addr) => {
+            if (!addr || seen.has(addr)) return false;
+            seen.add(addr);
+            return true;
+        })
         .map((address, i) => ({ id: "custom-" + (i + 1), role: "custom", address }));
     return [...BUILTIN_NODES, ...custom];
 }
@@ -138,11 +158,7 @@ function renderResults(results) {
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.textContent = table.dataset.copy;
-        copyBtn.addEventListener("click", async () => {
-            await navigator.clipboard.writeText(item.address);
-            copyBtn.textContent = table.dataset.copied;
-            setTimeout(() => { copyBtn.textContent = table.dataset.copy; }, 1200);
-        });
+        copyBtn.addEventListener("click", () => copyResult(item.address, table.dataset.copied + " · " + item.address));
         actions.append(copyBtn);
 
         if (item.role === "custom") {
@@ -160,6 +176,7 @@ function renderResults(results) {
         tdActions.append(actions);
 
         tr.append(tdAddr, tdRole, tdReady, tdLookup, tdStatus, tdActions);
+        for (const cell of tr.cells) cell.dataset.label = columnLabels[cell.cellIndex];
         tbody.append(tr);
     }
 
@@ -169,6 +186,7 @@ function renderResults(results) {
 }
 
 async function runAll() {
+    const current = ++runId;
     runButton.disabled = true;
     copyFastestButton.disabled = true;
     copyJsonButton.disabled = true;
@@ -176,13 +194,14 @@ async function runAll() {
     try {
         const nodes = getNodes();
         const measured = await Promise.all(nodes.map(measureNode));
+        if (current !== runId) return;
         measured.sort((a, b) => (a.ok ? a.lookupMs : Infinity) - (b.ok ? b.lookupMs : Infinity));
         latestResults = measured;
         renderResults(measured);
         const healthyCount = measured.filter((r) => r.ok).length;
         statusLine.textContent = `${new Date().toLocaleTimeString(document.documentElement.lang)} · ${healthyCount} / ${measured.length}`;
     } finally {
-        runButton.disabled = false;
+        if (current === runId) runButton.disabled = false;
     }
 }
 
@@ -190,8 +209,7 @@ runButton.addEventListener("click", () => void runAll());
 copyFastestButton.addEventListener("click", async () => {
     const fastest = latestResults.find((r) => r.ok);
     if (!fastest) return;
-    await navigator.clipboard.writeText(fastest.address);
-    statusLine.textContent = `${statusLine.dataset.copied}: ${fastest.address}`;
+    await copyResult(fastest.address, statusLine.dataset.copied + " · " + fastest.address);
 });
 copyJsonButton.addEventListener("click", async () => {
     const payload = {
@@ -201,8 +219,7 @@ copyJsonButton.addEventListener("click", async () => {
             id, address, kind: role === "custom" ? "mirror" : role, readyMs, lookupMs,
         })),
     };
-    await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-    statusLine.textContent = statusLine.dataset.jsonHint;
+    await copyResult(JSON.stringify(payload, null, 2), statusLine.dataset.jsonHint);
 });
 resetButton.addEventListener("click", () => {
     saveCustomNodes([]);

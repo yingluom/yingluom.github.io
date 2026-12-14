@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){
   :root{
     --paper:#121210;--surface:#181816;--card:#1D1D1A;--soft:#262622;--line:#302F2A;
-    --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#ffffff;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
+    --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#121210;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
     --cta-bg:#F2EFE9;--cta-ink:#121210;--focus:#4DA3FF;
     --shadow:0 2px 12px rgba(0,0,0,.28);
   }
@@ -25,7 +25,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#121210;--surface:#181816;--card:#1D1D1A;--soft:#262622;--line:#302F2A;
-  --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#ffffff;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
+  --ink:#F2EFE9;--muted:#9E998E;--brand:#4DA3FF;--brand-ink:#121210;--brand-soft:rgba(77,163,255,.15);--hero:var(--brand-soft);--signal:#F06A35;
   --cta-bg:#F2EFE9;--cta-ink:#121210;--focus:#4DA3FF;
   --shadow:0 2px 12px rgba(0,0,0,.28);
 }
@@ -229,9 +229,7 @@ main>section,.split-band{margin:2.6rem 0}
 }
 .spec-item{
   padding-top:.9rem;border-top:2px solid var(--line);
-  display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.65rem;align-items:start;
 }
-.spec-num{font:700 .88rem/1.3 var(--mono);color:var(--brand);padding-top:.12rem}
 .spec-item h3{font-size:1rem;margin:0 0 .28rem}
 .spec-item p{margin:0;color:var(--muted);font-size:.9rem}
 
@@ -273,6 +271,21 @@ footer a:hover{color:var(--ink)}
 #overview:not(.metric-band) dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);box-shadow:var(--shadow)}
 .skip{position:absolute;left:-999em}.skip:focus{position:static}
 .service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem);margin-left:0}.service h2{margin-top:1.8rem}
+.service #scheduled[data-late-run] {color:var(--signal);font-weight:600}
+.service #scheduled a{font-weight:400}
+#check-window{margin:1.4rem 0}
+#check-strip{display:grid;grid-template-columns:repeat(48,1fr);gap:clamp(1px,.24vw,4px);margin:.6rem 0}
+#check-strip span{height:1.6rem;border-radius:3px;background:var(--line)}
+#check-strip span[data-ok="true"]{background:var(--brand)}
+#check-strip span[data-ok="false"]{background:var(--signal)}
+#window-result{font-variant-numeric:tabular-nums}
+.window-note{font-size:.9rem;color:var(--muted)}
+#self-checks summary{cursor:pointer;color:var(--brand);font-weight:600}
+#self-checks table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.88rem;overflow-wrap:anywhere}
+#self-checks th,#self-checks td{text-align:center;border-bottom:1px solid var(--line);padding:.62rem .25rem}
+#self-checks :is(th,td):first-child{text-align:start;width:31%;font-variant-numeric:tabular-nums}
+#self-checks td[data-ok="false"]{color:var(--signal);font-weight:700}
+@media(max-width:480px){#self-checks table{font-size:.8rem}}
 .service ul{padding:0;list-style:none;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;box-shadow:var(--shadow)}
 .service li{display:flex;justify-content:space-between;gap:1em;padding:.95em 1.15em;align-items:center}.service li+li{border-top:1px solid var(--line)}
 .service output{font-variant-numeric:tabular-nums;font-weight:600;padding:.2rem .65rem;border-radius:4px;background:var(--soft)}.service output[data-ok="true"]{color:var(--brand)}.service output[data-ok="false"]{font-weight:700;color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--card))}
@@ -286,7 +299,10 @@ footer a:hover{color:var(--ink)}
   .metric-band dl>div:nth-child(3){border-left:none;border-top:1px solid var(--line)}
   .metric-band dl>div:nth-child(4){border-top:1px solid var(--line)}
   .dir-list li{flex-direction:column;align-items:flex-start}
+  nav{position:static;gap:.25rem}
   nav .brand{flex-basis:100%}
+  nav .languages>div{right:auto;left:0}
+  .service{padding-top:1rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
@@ -294,4 +310,10 @@ footer a:hover{color:var(--ink)}
 <main class="service"><h1>服务状态</h1><p>从你的浏览器检查社区服务。耗时包含网络往返。</p>
 <ul><li>服务就绪<output id="ready">—</output></li><li>视频标注查询<output id="segments">—</output></li><li>统计与分类汇总<output id="overview">—</output></li></ul>
 <button type="button">重新检测</button><p role="status" id="current" data-checking="检测中…" data-healthy="正常" data-failed="异常" data-offline="连接失败" data-passed="项通过"></p>
-<h2>最近一次自动检测</h2><p id="scheduled" role="status" data-empty="尚无定时检测记录。" data-success="通过" data-failure="未通过" data-running="进行中" data-late="上次触发已超过一小时" data-unavailable="无法取得记录，请打开检测历史。">检测中…</p></main><script type="module" src="/service-status.js"></script></html>
+<h2>最近一次自动检测</h2><p id="scheduled" role="status" data-worker="服务端自检" data-empty="尚无定时检测记录。" data-success="通过" data-failure="未通过" data-running="进行中" data-late="上次触发已超过一小时" data-unavailable="无法取得记录，请打开检测历史。">检测中…</p>
+<section id="check-window" hidden data-passed="次全部通过" data-missing="缺少记录">
+<h2>过去 24 小时</h2><p id="window-result"></p><div id="check-strip" aria-hidden="true"></div>
+<p class="window-note">每半小时自检一次，检查服务就绪、视频查询和统计。</p></section>
+<details id="self-checks" hidden><summary>查看最近的自检记录</summary>
+<table><thead><tr><th scope="col">检测时间</th><th scope="col">服务就绪</th><th scope="col">视频标注查询</th><th scope="col">统计与分类汇总</th></tr></thead><tbody></tbody></table>
+</details></main><script type="module" src="/service-status.js"></script></html>

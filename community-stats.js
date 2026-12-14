@@ -1,4 +1,5 @@
 import "./theme.js";
+import { apiBase, validOverview } from "./health-check.mjs";
 const button = document.querySelector("button");
 const status = document.querySelector('[role="status"]');
 const range = document.querySelector("#range");
@@ -51,13 +52,13 @@ function renderTrend() {
 async function refresh() {
     button.disabled=true;
     try {
-        const response=await fetch("https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/overview",{
-            credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)
+        const response=await fetch(apiBase+"overview",{
+            credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(10000)
         });
         if (!response.ok) throw Error();
         const next=await response.json();
+        if (!validOverview(next)) throw Error();
         const current=next.trend.at(-1);
-        if (!current.available || current.day!==next.today || next.trend.length!==14) throw Error();
         data=next;
         setNumbers("#daily dd",[current.skips,current.savedMs/60000,current.contributors]);
         const all=data.totals;
@@ -74,7 +75,7 @@ async function refresh() {
         document.querySelector("#categories").replaceChildren(...items);
         status.textContent=data.today+" · "+status.dataset.zone;
     } catch {
-        status.textContent=status.dataset.error;
+        status.textContent=data ? data.today+" · "+status.dataset.zone+" · "+status.dataset.error : status.dataset.error;
     } finally {button.disabled=false;}
 }
 button.addEventListener("click",refresh);
