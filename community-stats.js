@@ -6,6 +6,15 @@ const status = document.querySelector('[role="status"]');
 const range = document.querySelector("#range");
 const locale = document.documentElement.lang;
 const numbers = new Intl.NumberFormat(locale, {maximumFractionDigits:1});
+const share = new Intl.NumberFormat(locale, {style:"percent", maximumFractionDigits:1});
+function categoryValue(count, total) {
+    if (!total) return numbers.format(count);
+    // Keep rare categories distinguishable from zero, including their complements.
+    let percent = share.format(count / total);
+    if (count > 0 && count / total < 0.001) percent = "<" + share.format(0.001);
+    if (count < total && (total - count) / total < 0.001) percent = ">" + share.format(0.999);
+    return numbers.format(count) + " · " + percent;
+}
 const categoryLabels = {
     sponsor:["赞助广告","贊助廣告","Sponsor","スポンサー"], selfpromo:["自我推广","自我推廣","Self-promotion","自己宣伝"],
     intro:["片头","片頭","Intro","オープニング"], outro:["片尾","片尾","Outro","エンディング"],
@@ -88,13 +97,15 @@ async function refresh() {
         const all=data.totals;
         setNumbers("#totals dd",[all.segments,all.contributors,all.skips,all.savedMs/60000]);
         renderTrend();
-        const share=new Intl.NumberFormat(locale,{style:"percent",maximumFractionDigits:1});
         const items=Object.entries(data.categories).sort((a,b)=>b[1]-a[1]).map(([category,n])=>{
             const li=document.createElement("li");
             const name=categoryLabels[category]?.[languageIndex] ?? category;
             const bar=document.createElement("progress");
             bar.max=all.segments||1;bar.value=n;bar.setAttribute("aria-label",name);
-            li.append(name,bar,all.segments ? numbers.format(n)+" · "+share.format(n/all.segments) : numbers.format(n));return li;
+            const value=categoryValue(n,all.segments);
+            bar.setAttribute("aria-valuetext",value);
+            li.append(name,bar,value);
+            return li;
         });
         document.querySelector("#categories").replaceChildren(...items);
         status.textContent=data.today+" · "+status.dataset.zone;
