@@ -345,14 +345,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 </style>
 <nav><a class="brand" href="/zh-TW/"><img src="/icon.png" alt="" width="30" height="30">首頁</a><a href="/zh-TW/c/">社群資料</a><a href="/zh-TW/u/">服務狀態</a><a href="/s">貢獻排行</a><select id="theme"></select></nav>
-<main class="service speedtest-main"><h1>節點測速</h1><p>從你的瀏覽器直連各節點測試 /api/ready 與真實片段查詢耗時，結果僅儲存在本機，不回傳任何資料。</p>
+<main class="service speedtest-main"><h1>節點測速</h1><p>從你的瀏覽器直連各節點測試 /api/ready 與真實片段查詢耗時，測速結果僅在本機顯示。</p>
 <div class="speedtest-controls">
 <button type="button" id="runSpeedtest">開始測速</button>
 <button type="button" id="copyFastest" disabled>複製最快節點</button>
 <button type="button" id="copyJson" disabled>複製排序 JSON</button>
 <button type="button" id="resetNodes">恢復預設節點</button>
 </div>
-<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" type="url" placeholder="新增自訂或鏡像節點（如 http://127.0.0.1:8765/readonly 或 https://...）" aria-label="新增自訂或鏡像節點（如 http://127.0.0.1:8765/readonly 或 https://...）" required><button type="submit">新增並測速</button></form>
+<label><input id="includeLocal" autocomplete="off" type="checkbox"> 同時測試本機鏡像（127.0.0.1）</label>
+<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" data-invalid="請使用 HTTPS，或本機與區域網路的 HTTP 位址。請移除帳號、參數和錨點。" type="url" placeholder="新增自訂或鏡像節點（如 http://127.0.0.1:8765/readonly 或 https://...）" aria-label="新增自訂或鏡像節點（如 http://127.0.0.1:8765/readonly 或 https://...）" required><button type="submit">新增並測速</button></form>
 <p role="status" id="speedtestStatus" data-manual-copy="自動複製失敗，請複製下方內容。" data-testing="測速中…" data-copied="已複製" data-json-hint="複製的 JSON 已依查詢延遲由低到高排序，可直接用於自建或第三方用戶端。"></p>
 <div class="speedtest-card"><table class="speedtest-table" data-role-primary="官方主站" data-role-mirror="本機 / NAS 鏡像" data-role-custom="自訂節點" data-fastest="最快推薦" data-ok="可用" data-offline="未就緒 / 無法連線" data-copy="複製網址" data-copied="已複製" data-remove="移除">
 <thead><tr><th>節點</th><th>類型</th><th>就緒</th><th>查詢</th><th>狀態</th><th>操作</th></tr></thead>

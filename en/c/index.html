@@ -306,12 +306,24 @@ footer a:hover{color:var(--ink)}
   .service{padding-top:1rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}#totals{grid-template-columns:repeat(4,minmax(0,1fr))}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem}
+.stats-head,.trend-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.stats-head h1{margin:0 auto 0 0}
+.stats-head p{margin:0;font-size:.9rem;color:var(--muted)}
+.trend-controls button{margin-inline-start:auto;color:var(--brand)}
+button:disabled{opacity:.55;cursor:default}
+#chart li:last-child{font-weight:700}
+#chart li:has(progress):hover,#categories li:hover{background:var(--surface)}
+
 dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:.9rem;box-shadow:var(--shadow)}dd{margin:.2rem 0 0;font-size:clamp(1.45rem,3vw,2rem);font-weight:700;font-variant-numeric:tabular-nums}button{font:inherit;padding:.42rem .95rem;cursor:pointer;font-weight:600}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:.5rem}th,td{text-align:end;padding:.55rem .5rem;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:start}select{font:inherit}#categories li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:center;gap:.65rem}progress{width:100%;min-width:0}table{table-layout:fixed}th,td{overflow-wrap:anywhere}ul,#chart{padding:0}#chart li{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:.55em;align-items:center;font-variant-numeric:tabular-nums}#chart span:last-child{text-align:end}summary{cursor:pointer;padding:.65rem 0;font-weight:600;color:var(--brand)}#chart progress,#categories progress{accent-color:var(--brand);height:.65rem}#chart li,#categories li{padding:.32rem 0}select,button{border:1px solid var(--line);border-radius:.55rem;padding:.4rem .65rem}dt{font-size:.88rem;color:var(--muted)}details{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.25rem 1rem;margin:.9rem 0;box-shadow:var(--shadow)}
 @media(max-width:680px){
   main{padding-top:1rem}
   dl{gap:.45rem}
-  #totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-head h1{flex-basis:100%}
+  .stats-head p{margin-inline-end:auto}
+  .trend-controls button{margin-inline-start:0}
+  .trend-controls select{max-width:100%}
   dl div{padding:.7rem .55rem;border-radius:.55rem}
   dd{font-size:clamp(1.05rem,4vw,1.4rem)}
   dt{font-size:.82rem}
@@ -322,8 +334,11 @@ dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);
   #categories li{grid-template-columns:minmax(0,1fr) minmax(1rem,.5fr) auto;font-size:.87rem}
 }
 </style>
-    <nav><a class="brand" href="/en/"><img src="/icon.png" alt="" width="30" height="30">Home</a><a href="/s">Leaderboard</a><a href="/a">Historical segments</a><a href="/en/n/">Speedtest</a><a href="/en/u/">Service status</a><select id="theme"></select></nav><main><h1>Community data</h1><dl id="daily"><div><dt>Skips today</dt><dd>—</dd></div><div><dt>Minutes saved</dt><dd>—</dd></div><div><dt>Submitters today</dt><dd>—</dd></div></dl><button type="button">Refresh</button><p role="status" data-error="Could not load data. Please try again." data-zone="Beijing time"></p><h2>All time</h2><dl id="totals"><div><dt>Indexed segments</dt><dd>—</dd></div><div><dt>Submitters</dt><dd>—</dd></div><div><dt>Reported skips</dt><dd>—</dd></div><div><dt>Minutes saved</dt><dd>—</dd></div></dl>
-    <h2>Daily trend</h2><label><select id="range" aria-label="Daily trend"><option value="7">7 days</option><option value="14">14 days</option></select></label>
+    <nav><a class="brand" href="/en/"><img src="/icon.png" alt="" width="30" height="30">Home</a><a href="/s">Leaderboard</a><a href="/a">Historical segments</a><a href="/en/n/">Speedtest</a><a href="/en/u/">Service status</a><select id="theme"></select></nav><main>
+    <div class="stats-head"><h1>Community data</h1><p role="status" data-error="Could not load data. Please try again." data-zone="Beijing time"></p><button id="refresh" type="button">Refresh</button></div>
+    <dl id="daily"><div><dt>Segments submitted today</dt><dd>—</dd></div><div><dt>Skips today</dt><dd>—</dd></div><div><dt>Minutes saved</dt><dd>—</dd></div><div><dt>Submitters today</dt><dd>—</dd></div></dl><h2>All time</h2><dl id="totals"><div><dt>Indexed segments</dt><dd>—</dd></div><div><dt>Submitters</dt><dd>—</dd></div><div><dt>Reported skips</dt><dd>—</dd></div><div><dt>Minutes saved</dt><dd>—</dd></div></dl>
+    <h2>Daily trend</h2><div class="trend-controls"><label><select id="range" aria-label="Daily trend"><option value="7">7 days</option><option value="14">14 days</option></select></label>
     <select id="metric" aria-label="Daily trend · Community data"><option value="submissions">Submissions</option><option value="skips">Reported skips</option><option value="savedMs">Minutes saved</option><option value="contributors">Submitters</option></select>
+    <button type="button" id="export-trend" disabled>Export daily CSV</button></div>
     <ol id="chart"></ol><details><summary>View daily figures</summary><table><thead><tr><th scope="col">Date</th><th scope="col">Submissions</th><th scope="col">Submitters</th><th scope="col">Reported skips</th><th scope="col">Minutes saved</th></tr></thead><tbody></tbody></table></details>
     <h2>Segment categories</h2><ul id="categories"></ul><p>Tracking began on 2026-12-05. The first day and today are partial. A dash means no collection. Categories reflect indexed records, including restored anonymous segments.</p></main><script type="module" src="/community-stats.js"></script></html>

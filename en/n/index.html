@@ -345,14 +345,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 </style>
 <nav><a class="brand" href="/en/"><img src="/icon.png" alt="" width="30" height="30">Home</a><a href="/en/c/">Community data</a><a href="/en/u/">Service status</a><a href="/s">Leaderboard</a><select id="theme"></select></nav>
-<main class="service speedtest-main"><h1>Node speedtest</h1><p>Measures /api/ready and segment lookup latency directly from your browser. Everything stays local; nothing is uploaded.</p>
+<main class="service speedtest-main"><h1>Node speedtest</h1><p>Measures /api/ready and segment lookup latency directly from your browser. Only your browser sees the test results.</p>
 <div class="speedtest-controls">
 <button type="button" id="runSpeedtest">Run speedtest</button>
 <button type="button" id="copyFastest" disabled>Copy fastest URL</button>
 <button type="button" id="copyJson" disabled>Copy sorted JSON</button>
 <button type="button" id="resetNodes">Reset list</button>
 </div>
-<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" type="url" placeholder="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" aria-label="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" required><button type="submit">Add & test</button></form>
+<label><input id="includeLocal" autocomplete="off" type="checkbox"> Include local mirror (127.0.0.1)</label>
+<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" data-invalid="Use HTTPS, or HTTP on localhost or your LAN. Omit credentials, query parameters and fragments." type="url" placeholder="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" aria-label="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" required><button type="submit">Add & test</button></form>
 <p role="status" id="speedtestStatus" data-manual-copy="Copy the selected text below." data-testing="Testing…" data-copied="Copied" data-json-hint="Copied JSON is sorted by lookup latency from fastest to slowest for custom clients."></p>
 <div class="speedtest-card"><table class="speedtest-table" data-role-primary="Official primary" data-role-mirror="Local / NAS mirror" data-role-custom="Custom node" data-fastest="Fastest" data-ok="Available" data-offline="Unreachable" data-copy="Copy URL" data-copied="Copied" data-remove="Remove">
 <thead><tr><th>Node</th><th>Role</th><th>Ready</th><th>Lookup</th><th>Status</th><th>Action</th></tr></thead>

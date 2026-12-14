@@ -6,6 +6,8 @@ const BUILTIN_NODES = [
     { id: "local-mirror", role: "mirror", address: "http://127.0.0.1:8765/readonly" },
 ];
 
+const localMirror = BUILTIN_NODES.find(node => node.id === "local-mirror");
+const includeLocal = document.getElementById("includeLocal");
 const runButton = document.getElementById("runSpeedtest");
 const copyFastestButton = document.getElementById("copyFastest");
 const copyJsonButton = document.getElementById("copyJson");
@@ -36,7 +38,10 @@ async function copyResult(text, message) {
 
 function normalizeAddress(raw) {
     const url = new URL(raw.trim());
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    const local = ["localhost", "[::1]"].includes(url.hostname) ||
+        /^(?:(?:10|127)\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(url.hostname);
+    if (!(url.protocol === "https:" || (url.protocol === "http:" && local)) ||
+        url.username || url.password || url.search || url.hash) {
         throw new Error("Invalid URL");
     }
     return url.href.replace(/\/+$/, "");
@@ -67,7 +72,7 @@ function getNodes() {
             return true;
         })
         .map((address, i) => ({ id: "custom-" + (i + 1), role: "custom", address }));
-    return [...BUILTIN_NODES, ...custom];
+    return [...BUILTIN_NODES.filter(node => node.role === "primary" || includeLocal.checked), ...custom];
 }
 
 async function probe(url, validate) {
@@ -94,8 +99,10 @@ async function measureNode(node) {
         probe(prefix + "/api/ready", (text) => text.trim() === "OK" || JSON.parse(text)?.ready === true),
         probe(prefix + lookupPath, (text) => {
             const rows = JSON.parse(text);
-            return Array.isArray(rows) && rows.every((row) => community
-                ? typeof row?.videoID === "string" && Number.isFinite(row.startTime) && Number.isFinite(row.endTime)
+            if (!Array.isArray(rows) || !rows.length) return false;
+            if (community && !rows.some(row => row?.videoID === "BV111421b7mp")) return false;
+            return rows.every((row) => community
+                ? typeof row?.videoID === "string" && Number.isFinite(row.startTime) && Number.isFinite(row.endTime) && row.endTime > row.startTime
                 : typeof row?.videoID === "string" && Array.isArray(row.segments));
         }),
     ]);
@@ -206,6 +213,7 @@ async function runAll() {
 }
 
 runButton.addEventListener("click", () => void runAll());
+includeLocal.addEventListener("change", () => void runAll());
 copyFastestButton.addEventListener("click", async () => {
     const fastest = latestResults.find((r) => r.ok);
     if (!fastest) return;
@@ -222,6 +230,7 @@ copyJsonButton.addEventListener("click", async () => {
     await copyResult(JSON.stringify(payload, null, 2), statusLine.dataset.jsonHint);
 });
 resetButton.addEventListener("click", () => {
+    includeLocal.checked = false;
     saveCustomNodes([]);
     void runAll();
 });
@@ -229,6 +238,7 @@ addForm.addEventListener("submit", (event) => {
     event.preventDefault();
     try {
         const addr = normalizeAddress(customInput.value);
+        if (addr === localMirror.address) includeLocal.checked = true;
         const existing = loadCustomNodes();
         if (!existing.includes(addr) && !BUILTIN_NODES.some((n) => n.address === addr)) {
             saveCustomNodes([...existing, addr]);
@@ -236,7 +246,7 @@ addForm.addEventListener("submit", (event) => {
         customInput.value = "";
         void runAll();
     } catch {
-        customInput.setCustomValidity("HTTP/HTTPS URL");
+        customInput.setCustomValidity(customInput.dataset.invalid);
         customInput.reportValidity();
     }
 });

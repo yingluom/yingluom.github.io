@@ -345,14 +345,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 </style>
 <nav><a class="brand" href="/"><img src="/icon.png" alt="" width="30" height="30">首页</a><a href="/c/">社区数据</a><a href="/u/">服务状态</a><a href="/s">贡献排行</a><select id="theme"></select></nav>
-<main class="service speedtest-main"><h1>节点测速</h1><p>从你的浏览器直连各节点测试 /api/ready 与真实片段查询耗时，结果仅保存在本地，不回传任何信息。</p>
+<main class="service speedtest-main"><h1>节点测速</h1><p>从你的浏览器直连各节点测试 /api/ready 与真实片段查询耗时，测速结果仅在本机显示。</p>
 <div class="speedtest-controls">
 <button type="button" id="runSpeedtest">开始测速</button>
 <button type="button" id="copyFastest" disabled>复制最快节点</button>
 <button type="button" id="copyJson" disabled>复制排序 JSON</button>
 <button type="button" id="resetNodes">恢复默认节点</button>
 </div>
-<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" type="url" placeholder="添加自定义或镜像节点（如 http://127.0.0.1:8765/readonly 或 https://...）" aria-label="添加自定义或镜像节点（如 http://127.0.0.1:8765/readonly 或 https://...）" required><button type="submit">添加并测速</button></form>
+<label><input id="includeLocal" autocomplete="off" type="checkbox"> 同时测试本机镜像（127.0.0.1）</label>
+<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" data-invalid="请使用 HTTPS，或本机与局域网的 HTTP 地址。请去掉帐号、参数和锚点。" type="url" placeholder="添加自定义或镜像节点（如 http://127.0.0.1:8765/readonly 或 https://...）" aria-label="添加自定义或镜像节点（如 http://127.0.0.1:8765/readonly 或 https://...）" required><button type="submit">添加并测速</button></form>
 <p role="status" id="speedtestStatus" data-manual-copy="自动复制失败，请复制下方内容。" data-testing="测速中…" data-copied="已复制" data-json-hint="复制的 JSON 已按查询延迟由低到高排序，可直接用于自建或第三方客户端。"></p>
 <div class="speedtest-card"><table class="speedtest-table" data-role-primary="官方主站" data-role-mirror="本机 / NAS 镜像" data-role-custom="自定义节点" data-fastest="最快推荐" data-ok="可用" data-offline="未就绪 / 不可达" data-copy="复制地址" data-copied="已复制" data-remove="移除">
 <thead><tr><th>节点</th><th>类型</th><th>就绪</th><th>查询</th><th>状态</th><th>操作</th></tr></thead>

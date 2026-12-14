@@ -352,7 +352,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" id="copyJson" disabled>並び替え済み JSON をコピー</button>
 <button type="button" id="resetNodes">初期リストに戻す</button>
 </div>
-<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" type="url" placeholder="カスタムまたはミラー URL を追加（例: http://127.0.0.1:8765/readonly）" aria-label="カスタムまたはミラー URL を追加（例: http://127.0.0.1:8765/readonly）" required><button type="submit">追加して計測</button></form>
+<label><input id="includeLocal" autocomplete="off" type="checkbox"> ローカルミラー（127.0.0.1）も測定</label>
+<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" data-invalid="HTTPS、または端末内・LAN の HTTP アドレスを使用し、認証情報、クエリ、フラグメントは除いてください。" type="url" placeholder="カスタムまたはミラー URL を追加（例: http://127.0.0.1:8765/readonly）" aria-label="カスタムまたはミラー URL を追加（例: http://127.0.0.1:8765/readonly）" required><button type="submit">追加して計測</button></form>
 <p role="status" id="speedtestStatus" data-manual-copy="下の選択済みテキストをコピーしてください。" data-testing="計測中…" data-copied="コピー済み" data-json-hint="コピーした JSON は検索レイテンシ順に並んでおり、各種クライアントで利用できます。"></p>
 <div class="speedtest-card"><table class="speedtest-table" data-role-primary="公式メイン" data-role-mirror="ローカル / NAS ミラー" data-role-custom="カスタム" data-fastest="最速推奨" data-ok="利用可能" data-offline="到達不可" data-copy="URL をコピー" data-copied="コピー済み" data-remove="削除">
 <thead><tr><th>ノード</th><th>種別</th><th>応答</th><th>検索</th><th>状態</th><th>操作</th></tr></thead>

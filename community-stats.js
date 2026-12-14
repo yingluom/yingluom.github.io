@@ -1,6 +1,7 @@
 import "./theme.js";
 import { apiBase, validOverview } from "./health-check.mjs";
-const button = document.querySelector("button");
+const button = document.querySelector("#refresh");
+const exportButton = document.querySelector("#export-trend");
 const status = document.querySelector('[role="status"]');
 const range = document.querySelector("#range");
 const locale = document.documentElement.lang;
@@ -19,9 +20,31 @@ let data;
 function setNumbers(selector, values) {
     document.querySelectorAll(selector).forEach((cell,i)=>{cell.textContent=numbers.format(values[i]);});
 }
+function selectedPeriod() {
+    return data.trend.slice(-Number(range.value));
+}
+
+// The same validated daily values as the chart. Empty cells represent missing days.
+function downloadTrend() {
+    if (!data) return;
+    const period = selectedPeriod();
+    const columns = [...document.querySelectorAll("thead th")].map(th => th.textContent);
+    columns[0] += " (UTC+8)";
+    const rows = period.map(day => day.available
+        ? [day.day, day.submissions, day.contributors, day.skips, (day.savedMs / 60000).toFixed(1)]
+        : [day.day, "", "", "", ""]);
+    const csv = [columns, ...rows].map(row => row.join(",")).join("\r\n") + "\r\n";
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8"}));
+    link.download = `community-${period[0].day}-${data.today}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+exportButton.addEventListener("click", downloadTrend);
+
 function renderTrend() {
     if (!data) return;
-    const period = data.trend.slice(-Number(range.value));
+    const period = selectedPeriod();
     const metric = document.querySelector("#metric");
     const key = metric.value;
     const maximum = Math.max(1,...period.filter(day=>day.available).map(day=>day[key]));
@@ -60,7 +83,8 @@ async function refresh() {
         if (!validOverview(next)) throw Error();
         const current=next.trend.at(-1);
         data=next;
-        setNumbers("#daily dd",[current.skips,current.savedMs/60000,current.contributors]);
+        setNumbers("#daily dd",[current.submissions,current.skips,current.savedMs/60000,current.contributors]);
+        exportButton.disabled=false;
         const all=data.totals;
         setNumbers("#totals dd",[all.segments,all.contributors,all.skips,all.savedMs/60000]);
         renderTrend();

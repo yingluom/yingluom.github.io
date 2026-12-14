@@ -306,12 +306,24 @@ footer a:hover{color:var(--ink)}
   .service{padding-top:1rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}#totals{grid-template-columns:repeat(4,minmax(0,1fr))}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem}
+.stats-head,.trend-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.stats-head h1{margin:0 auto 0 0}
+.stats-head p{margin:0;font-size:.9rem;color:var(--muted)}
+.trend-controls button{margin-inline-start:auto;color:var(--brand)}
+button:disabled{opacity:.55;cursor:default}
+#chart li:last-child{font-weight:700}
+#chart li:has(progress):hover,#categories li:hover{background:var(--surface)}
+
 dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:.9rem;box-shadow:var(--shadow)}dd{margin:.2rem 0 0;font-size:clamp(1.45rem,3vw,2rem);font-weight:700;font-variant-numeric:tabular-nums}button{font:inherit;padding:.42rem .95rem;cursor:pointer;font-weight:600}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:.5rem}th,td{text-align:end;padding:.55rem .5rem;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:start}select{font:inherit}#categories li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:center;gap:.65rem}progress{width:100%;min-width:0}table{table-layout:fixed}th,td{overflow-wrap:anywhere}ul,#chart{padding:0}#chart li{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:.55em;align-items:center;font-variant-numeric:tabular-nums}#chart span:last-child{text-align:end}summary{cursor:pointer;padding:.65rem 0;font-weight:600;color:var(--brand)}#chart progress,#categories progress{accent-color:var(--brand);height:.65rem}#chart li,#categories li{padding:.32rem 0}select,button{border:1px solid var(--line);border-radius:.55rem;padding:.4rem .65rem}dt{font-size:.88rem;color:var(--muted)}details{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.25rem 1rem;margin:.9rem 0;box-shadow:var(--shadow)}
 @media(max-width:680px){
   main{padding-top:1rem}
   dl{gap:.45rem}
-  #totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-head h1{flex-basis:100%}
+  .stats-head p{margin-inline-end:auto}
+  .trend-controls button{margin-inline-start:0}
+  .trend-controls select{max-width:100%}
   dl div{padding:.7rem .55rem;border-radius:.55rem}
   dd{font-size:clamp(1.05rem,4vw,1.4rem)}
   dt{font-size:.82rem}
@@ -322,8 +334,11 @@ dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);
   #categories li{grid-template-columns:minmax(0,1fr) minmax(1rem,.5fr) auto;font-size:.87rem}
 }
 </style>
-    <nav><a class="brand" href="/"><img src="/icon.png" alt="" width="30" height="30">首页</a><a href="/s">贡献排行</a><a href="/a">历史标注</a><a href="/n/">节点测速</a><a href="/u/">服务状态</a><select id="theme"></select></nav><main><h1>社区数据</h1><dl id="daily"><div><dt>今日跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div><div><dt>今日提交者</dt><dd>—</dd></div></dl><button type="button">刷新</button><p role="status" data-error="暂时无法读取，请稍后重试。" data-zone="北京时间"></p><h2>全站累计</h2><dl id="totals"><div><dt>已收录片段</dt><dd>—</dd></div><div><dt>提交者</dt><dd>—</dd></div><div><dt>上报跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div></dl>
-    <h2>每日趋势</h2><label><select id="range" aria-label="每日趋势"><option value="7">7 天</option><option value="14">14 天</option></select></label>
+    <nav><a class="brand" href="/"><img src="/icon.png" alt="" width="30" height="30">首页</a><a href="/s">贡献排行</a><a href="/a">历史标注</a><a href="/n/">节点测速</a><a href="/u/">服务状态</a><select id="theme"></select></nav><main>
+    <div class="stats-head"><h1>社区数据</h1><p role="status" data-error="暂时无法读取，请稍后重试。" data-zone="北京时间"></p><button id="refresh" type="button">刷新</button></div>
+    <dl id="daily"><div><dt>今日提交片段</dt><dd>—</dd></div><div><dt>今日跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div><div><dt>今日提交者</dt><dd>—</dd></div></dl><h2>全站累计</h2><dl id="totals"><div><dt>已收录片段</dt><dd>—</dd></div><div><dt>提交者</dt><dd>—</dd></div><div><dt>上报跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div></dl>
+    <h2>每日趋势</h2><div class="trend-controls"><label><select id="range" aria-label="每日趋势"><option value="7">7 天</option><option value="14">14 天</option></select></label>
     <select id="metric" aria-label="每日趋势 · 社区数据"><option value="submissions">提交片段</option><option value="skips">上报跳过</option><option value="savedMs">节省分钟</option><option value="contributors">提交者</option></select>
+    <button type="button" id="export-trend" disabled>导出每日数据 CSV</button></div>
     <ol id="chart"></ol><details><summary>查看每日明细</summary><table><thead><tr><th scope="col">日期</th><th scope="col">提交片段</th><th scope="col">提交者</th><th scope="col">上报跳过</th><th scope="col">节省分钟</th></tr></thead><tbody></tbody></table></details>
     <h2>片段分类分布</h2><ul id="categories"></ul><p>统计自 2026-12-05 起，首日与今日为部分数据。— 表示尚未采集。分类按收录时记录，含已恢复的匿名标注。</p></main><script type="module" src="/community-stats.js"></script></html>
