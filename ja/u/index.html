@@ -271,8 +271,20 @@ footer a:hover{color:var(--ink)}
 #overview:not(.metric-band) dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);box-shadow:var(--shadow)}
 .skip{position:absolute;left:-999em}.skip:focus{position:static}
 .service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem);margin-left:0}.service h2{margin-top:1.8rem}
-.service #scheduled[data-late-run] {color:var(--signal);font-weight:600}
+.service #scheduled:is([data-late-run],[data-warning]){color:var(--signal);font-weight:600}
 .service #scheduled a{font-weight:400}
+.service .status-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;font-size:.92rem;color:var(--muted)}
+.service .status-actions p{margin:0;font-variant-numeric:tabular-nums}
+.service .status-actions label{margin-inline-start:auto;cursor:pointer}
+.service .status-actions input{accent-color:var(--brand)}
+.service button:disabled{opacity:.6;cursor:wait}
+#self-checks .status-actions{justify-content:space-between;margin:.65rem 0}
+#self-checks tr[data-missing] td:last-child{color:var(--muted);background:var(--surface)}
+#self-checks tr[data-failed]{background:color-mix(in srgb,var(--signal) 6%,var(--card))}
+@media(max-width:480px){
+ .service ul li{flex-direction:column;align-items:stretch;gap:.3rem;padding:.65rem .85rem}
+ .service ul li output{align-self:start}
+}
 #check-window{margin:1.4rem 0}
 #check-strip{display:grid;grid-template-columns:repeat(48,1fr);gap:clamp(1px,.24vw,4px);margin:.6rem 0}
 #check-strip span{height:1.6rem;border-radius:3px;background:var(--line)}
@@ -309,11 +321,12 @@ footer a:hover{color:var(--ink)}
 <nav><a class="brand" href="/ja/"><img src="/icon.png" alt="" width="30" height="30">ホーム</a><a href="/ja/c/">コミュニティ統計</a><a href="/ja/n/">速度測定</a><a href="https://github.com/yingluom/BilibiliSponsorBlock/actions/workflows/service-health.yml">検査履歴</a><select id="theme"></select></nav>
 <main class="service"><h1>稼働状況</h1><p>ブラウザーから各サービスを確認します。所要時間には通信の往復時間が含まれます。</p>
 <ul><li>サービスの応答<output id="ready">—</output></li><li>動画区間の取得<output id="segments">—</output></li><li>統計と分類の集計<output id="overview">—</output></li></ul>
-<button type="button">再確認</button><p role="status" id="current" data-checking="確認中…" data-healthy="正常" data-failed="異常" data-offline="接続失敗" data-passed="項目が正常"></p>
-<h2>直近の定期検査</h2><p id="scheduled" role="status" data-worker="サーバー自己診断" data-empty="定期検査の記録はまだありません。" data-success="成功" data-failure="失敗" data-running="実行中" data-late="前回の実行から1時間以上経過しています" data-unavailable="記録を取得できません。検査履歴を確認してください。">確認中…</p>
+<div class="status-actions"><button type="button" id="refresh">再確認</button><p role="status" id="current" data-checking="確認中…" data-healthy="正常" data-failed="異常" data-offline="接続失敗" data-invalid="応答内容に異常があります" data-passed="項目が正常"></p></div>
+<h2>直近の定期検査</h2><p id="scheduled" role="status" data-worker="サーバー自己診断" data-empty="定期検査の記録はまだありません。" data-success="成功" data-failure="失敗" data-running="実行中" data-late="前回の実行から1時間以上経過しています" data-unavailable="記録を取得できません。検査履歴を確認してください。" data-previous="更新に失敗したため前回取得した記録を表示しています。" data-missing="直近の記録なし">確認中…</p>
 <section id="check-window" hidden data-passed="回ですべて正常" data-missing="記録なし">
 <h2>過去 24 時間</h2><p id="window-result"></p><div id="check-strip" aria-hidden="true"></div>
 <p class="window-note">30 分ごとにサービスの応答、動画区間の取得、統計を確認します。</p></section>
 <details id="self-checks" hidden><summary>最近の診断結果を表示</summary>
+<div class="status-actions"><span>現地時間</span><label hidden><input type="checkbox" id="issues-only"> 異常と未記録のみ</label></div>
 <table><thead><tr><th scope="col">確認時刻</th><th scope="col">サービスの応答</th><th scope="col">動画区間の取得</th><th scope="col">統計と分類の集計</th></tr></thead><tbody></tbody></table>
 </details></main><script type="module" src="/service-status.js"></script></html>

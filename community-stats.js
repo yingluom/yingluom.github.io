@@ -2,8 +2,10 @@ import "./theme.js";
 import { apiBase, validOverview } from "./health-check.mjs";
 const button = document.querySelector("#refresh");
 const exportButton = document.querySelector("#export-trend");
-const status = document.querySelector('[role="status"]');
+const status = document.querySelector('.stats-head [role="status"]');
 const range = document.querySelector("#range");
+const metric = document.querySelector("#metric");
+const summary = document.querySelector("#trend-summary");
 const locale = document.documentElement.lang;
 const numbers = new Intl.NumberFormat(locale, {maximumFractionDigits:1});
 const share = new Intl.NumberFormat(locale, {style:"percent", maximumFractionDigits:1});
@@ -51,12 +53,31 @@ function downloadTrend() {
 }
 exportButton.addEventListener("click", downloadTrend);
 
+function showSummary(period, available, key) {
+    // A submitter may appear on several days. Only a daily average is meaningful here.
+    const average = key === "contributors";
+    const sum = available.reduce((n, day) => n + day[key], 0);
+    const result = average ? sum / available.length : key === "savedMs" ? sum / 60000 : sum;
+    const label = average ? summary.dataset.average : summary.dataset.total;
+    const amount = document.createElement("strong");
+    amount.textContent = label + " · " + metric.selectedOptions[0].textContent + " " + numbers.format(result);
+    const dates = document.createElement("span");
+    dates.textContent = period[0].day + " – " + period.at(-1).day;
+    summary.replaceChildren(amount, dates);
+    if (available.length < period.length) {
+        const coverage = document.createElement("span");
+        coverage.textContent = summary.dataset.available + " " + available.length + " / " + period.length;
+        summary.append(coverage);
+    }
+}
+
 function renderTrend() {
     if (!data) return;
     const period = selectedPeriod();
-    const metric = document.querySelector("#metric");
     const key = metric.value;
-    const maximum = Math.max(1,...period.filter(day=>day.available).map(day=>day[key]));
+    const available = period.filter(day => day.available);
+    const maximum = Math.max(1, ...available.map(day => day[key]));
+    showSummary(period, available, key);
     const bars = period.map(day=>{
         const li=document.createElement("li");
         const date=document.createElement("time");
@@ -68,6 +89,7 @@ function renderTrend() {
             bar.value=day[key];
             bar.setAttribute("aria-label",day.day+" · "+metric.selectedOptions[0].textContent);
             value.textContent=numbers.format(key==="savedMs"?day[key]/60000:day[key]);
+            bar.setAttribute("aria-valuetext",value.textContent);
         } else value.textContent="—";
         li.append(date,bar,value);
         return li;
@@ -83,6 +105,8 @@ function renderTrend() {
 }
 async function refresh() {
     button.disabled=true;
+    status.removeAttribute("data-error-shown");
+    status.textContent=status.dataset.loading;
     try {
         const response=await fetch(apiBase+"overview",{
             credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(10000)
@@ -110,11 +134,25 @@ async function refresh() {
         document.querySelector("#categories").replaceChildren(...items);
         status.textContent=data.today+" · "+status.dataset.zone;
     } catch {
-        status.textContent=data ? data.today+" · "+status.dataset.zone+" · "+status.dataset.error : status.dataset.error;
+        status.setAttribute("data-error-shown", "");
+        status.textContent=data ? data.today+" · "+status.dataset.zone+" · "+status.dataset.error+" "+status.dataset.previous : status.dataset.error;
     } finally {button.disabled=false;}
 }
 button.addEventListener("click",refresh);
-document.querySelector("#metric").addEventListener("change",renderTrend);
-range.addEventListener("change",renderTrend);
+const filters = { days: range, metric };
+const initial = new URLSearchParams(location.search);
+for (const [key, select] of Object.entries(filters)) {
+    const value = initial.get(key);
+    if ([...select.options].some(option => option.value === value)) select.value = value;
+    select.addEventListener("change", () => {
+        renderTrend();
+        const url = new URL(location.href);
+        for (const [key, field] of Object.entries(filters)) {
+            if (field.selectedIndex === 0) url.searchParams.delete(key);
+            else url.searchParams.set(key, field.value);
+        }
+        history.replaceState(history.state, "", url);
+    });
+}
 void refresh();
 

@@ -271,8 +271,20 @@ footer a:hover{color:var(--ink)}
 #overview:not(.metric-band) dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);box-shadow:var(--shadow)}
 .skip{position:absolute;left:-999em}.skip:focus{position:static}
 .service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem);margin-left:0}.service h2{margin-top:1.8rem}
-.service #scheduled[data-late-run] {color:var(--signal);font-weight:600}
+.service #scheduled:is([data-late-run],[data-warning]){color:var(--signal);font-weight:600}
 .service #scheduled a{font-weight:400}
+.service .status-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;font-size:.92rem;color:var(--muted)}
+.service .status-actions p{margin:0;font-variant-numeric:tabular-nums}
+.service .status-actions label{margin-inline-start:auto;cursor:pointer}
+.service .status-actions input{accent-color:var(--brand)}
+.service button:disabled{opacity:.6;cursor:wait}
+#self-checks .status-actions{justify-content:space-between;margin:.65rem 0}
+#self-checks tr[data-missing] td:last-child{color:var(--muted);background:var(--surface)}
+#self-checks tr[data-failed]{background:color-mix(in srgb,var(--signal) 6%,var(--card))}
+@media(max-width:480px){
+ .service ul li{flex-direction:column;align-items:stretch;gap:.3rem;padding:.65rem .85rem}
+ .service ul li output{align-self:start}
+}
 #check-window{margin:1.4rem 0}
 #check-strip{display:grid;grid-template-columns:repeat(48,1fr);gap:clamp(1px,.24vw,4px);margin:.6rem 0}
 #check-strip span{height:1.6rem;border-radius:3px;background:var(--line)}
@@ -309,11 +321,12 @@ footer a:hover{color:var(--ink)}
 <nav><a class="brand" href="/en/"><img src="/icon.png" alt="" width="30" height="30">Home</a><a href="/en/c/">Community data</a><a href="/en/n/">Speedtest</a><a href="https://github.com/yingluom/BilibiliSponsorBlock/actions/workflows/service-health.yml">Check history</a><select id="theme"></select></nav>
 <main class="service"><h1>Service status</h1><p>These checks run in your browser. Times include the network round trip.</p>
 <ul><li>Service readiness<output id="ready">—</output></li><li>Video segment lookup<output id="segments">—</output></li><li>Statistics and categories<output id="overview">—</output></li></ul>
-<button type="button">Check again</button><p role="status" id="current" data-checking="Checking…" data-healthy="Healthy" data-failed="Failed" data-offline="Connection failed" data-passed="checks passed"></p>
-<h2>Latest scheduled check</h2><p id="scheduled" role="status" data-worker="Server self-check" data-empty="No scheduled check recorded yet." data-success="Passed" data-failure="Failed" data-running="In progress" data-late="Last triggered over an hour ago" data-unavailable="History is unavailable. Open the check history for details.">Checking…</p>
+<div class="status-actions"><button type="button" id="refresh">Check again</button><p role="status" id="current" data-checking="Checking…" data-healthy="Healthy" data-failed="Failed" data-offline="Connection failed" data-invalid="Unexpected response" data-passed="checks passed"></p></div>
+<h2>Latest scheduled check</h2><p id="scheduled" role="status" data-worker="Server self-check" data-empty="No scheduled check recorded yet." data-success="Passed" data-failure="Failed" data-running="In progress" data-late="Last triggered over an hour ago" data-unavailable="History is unavailable. Open the check history for details." data-previous="Refresh failed. Showing previous results." data-missing="Latest check missing">Checking…</p>
 <section id="check-window" hidden data-passed="fully passed" data-missing="No record">
 <h2>Last 24 hours</h2><p id="window-result"></p><div id="check-strip" aria-hidden="true"></div>
 <p class="window-note">Checks run every 30 minutes for readiness, video lookup and statistics.</p></section>
 <details id="self-checks" hidden><summary>View recent self-checks</summary>
+<div class="status-actions"><span>Local time</span><label hidden><input type="checkbox" id="issues-only"> Only failed or missing checks</label></div>
 <table><thead><tr><th scope="col">Checked at</th><th scope="col">Service readiness</th><th scope="col">Video segment lookup</th><th scope="col">Statistics and categories</th></tr></thead><tbody></tbody></table>
 </details></main><script type="module" src="/service-status.js"></script></html>

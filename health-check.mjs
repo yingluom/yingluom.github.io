@@ -1,6 +1,41 @@
 export const apiBase = "https://bili-community-segments-pilot-20261205.young-heart-7bbd.workers.dev/community/api/";
 const validCount = value => Number.isSafeInteger(value) && value >= 0;
 
+const minute = 60_000;
+const interval = 30 * minute;
+const offset = 5 * minute; // Worker cron runs at :05 and :35, not necessarily at second zero.
+const slotOf = time => Math.floor((time - offset) / interval);
+const fields = ["ready", "segments", "overview"];
+
+// Keep the public timeline and the scheduled check on the same clock.
+export function healthWindow(payload, now = Date.now()) {
+    const rows = payload?.checks;
+    if (!Array.isArray(rows) || !rows.length || rows.length > 48) throw Error("Missing or invalid history");
+    const slots = new Map();
+    for (const row of rows) {
+        const scheduled = row?.scheduledAt;
+        const checked = row?.checkedAt;
+        if (!Number.isSafeInteger(scheduled) || scheduled <= 0 || scheduled > now + minute ||
+            Math.floor(scheduled / minute) % 30 !== offset / minute ||
+            !Number.isSafeInteger(checked) || checked < scheduled - minute || checked > now + minute ||
+            !fields.every(field => typeof row[field] === "boolean")) throw Error("Invalid health record");
+        const slot = slotOf(scheduled);
+        if (slots.has(slot)) throw Error("Duplicate health interval");
+        slots.set(slot, row);
+    }
+    // Allow five minutes for a new check. A delayed write cannot replace a missed run.
+    const latest = Math.max(...slots.keys());
+    const end = Math.max(latest, slotOf(now - 5 * minute));
+    const timeline = Array.from({length: 48}, (_, i) => {
+        const sample = slots.get(end - i);
+        const scheduledAt = sample?.scheduledAt ?? (end - i) * interval + offset;
+        return { scheduledAt, sample, ok: sample && fields.every(field => sample[field]) };
+    });
+    const failed = timeline.filter(slot => slot.ok === false).length;
+    const missing = timeline.filter(slot => !slot.sample).length;
+    return {timeline, latest: slots.get(latest), ok: timeline[0].ok === true, failed, missing, passed: 48 - failed - missing};
+}
+
 export function validOverview(data) {
     if (!data?.totals || !data.categories || typeof data.categories !== "object" || Array.isArray(data.categories)) return false;
     if (!["segments", "skips", "contributors", "savedMs"].every(key => validCount(data.totals[key]))) return false;

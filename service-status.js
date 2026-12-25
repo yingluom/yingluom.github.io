@@ -1,12 +1,14 @@
 import "./theme.js";
-import { checkServices, apiBase } from "./health-check.mjs";
+import { checkServices, apiBase, healthWindow } from "./health-check.mjs";
 
 const locale = document.documentElement.lang;
-const button = document.querySelector("button");
+const button = document.querySelector("#refresh");
 const status = document.querySelector("#current");
 const box = document.querySelector("#scheduled");
 const history = document.querySelector("#self-checks");
 const recent = document.querySelector("#check-window");
+const issuesOnly = document.querySelector("#issues-only");
+let previousHistory;
 const endpoints = ["ready", "segments", "overview"];
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
 const requestOptions = { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" };
@@ -16,7 +18,8 @@ async function showBrowserChecks() {
     const results = await checkServices();
     for (const result of results) {
         const output = document.getElementById(result.id);
-        const label = result.ok ? status.dataset.healthy : result.code ? status.dataset.failed + " · HTTP " + result.code : status.dataset.offline;
+        const label = result.ok ? status.dataset.healthy : !result.code ? status.dataset.offline :
+            result.code >= 200 && result.code < 300 ? status.dataset.invalid : status.dataset.failed + " · HTTP " + result.code;
         output.textContent = label + " · " + result.ms + " ms";
         output.dataset.ok = String(result.ok);
     }
@@ -31,75 +34,75 @@ function showLastRun(timestamp, source, result) {
     if (overdue) box.prepend(box.dataset.late + " · ");
 }
 
-async function getChecks() {
-    const response = await fetch(apiBase + "healthHistory", { ...requestOptions, signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return [];
-    const { checks } = await response.json();
-    if (!Array.isArray(checks)) return [];
-    return checks.filter(check =>
-        Number.isSafeInteger(check?.checkedAt) && check.checkedAt > 0 && check.checkedAt <= Date.now() + 300000 &&
-        (check.scheduledAt == null || (Number.isSafeInteger(check.scheduledAt) && check.scheduledAt > 0 &&
-            check.scheduledAt <= check.checkedAt + 300000)) &&
-        endpoints.every(key => typeof check[key] === "boolean")
-    ).sort((a, b) => b.checkedAt - a.checkedAt).slice(0, 48);
-}
-
-function showWindow(checks) {
-    const period = 30 * 60 * 1000;
-    const now = Date.now();
-    const bySlot = new Map();
-    // The newest scheduled sample anchors the grid. Missing checks stay unknown.
-    const anchor = checks[0].scheduledAt ?? checks[0].checkedAt;
-    const end = anchor + Math.max(0, Math.floor((now - anchor) / period)) * period;
-    for (const check of checks) {
-        const slot = Math.round((end - (check.scheduledAt ?? check.checkedAt)) / period);
-        if (slot >= 0 && slot < 48 && !bySlot.has(slot)) bySlot.set(slot, check);
+function filterHistory() {
+    for (const row of history.querySelectorAll("tbody tr")) {
+        row.hidden = issuesOnly.checked && row.dataset.ok === "true";
     }
-    let passed = 0;
-    const bars = Array.from({ length: 48 }, (_, index) => {
-        const slot = 47 - index;
-        const sample = bySlot.get(slot);
-        const ok = sample && endpoints.every(key => sample[key]);
-        if (ok) passed++;
+}
+issuesOnly.addEventListener("change", filterHistory);
+
+function showHistory({timeline, latest, passed, failed, missing}, stale = false) {
+    const count = endpoints.filter(key => latest[key]).length;
+    showLastRun(latest.checkedAt, box.dataset.worker, count + " / " + endpoints.length + " " + status.dataset.passed);
+    if (!timeline[0].sample) box.prepend(box.dataset.missing + " · ");
+    if (stale) box.prepend(box.dataset.previous + " ");
+    if (stale || !timeline[0].ok) box.setAttribute("data-warning", "");
+
+    const bars = timeline.slice().reverse().map(({scheduledAt, sample, ok}) => {
         const bar = document.createElement("span");
         if (sample) bar.dataset.ok = String(ok);
         const label = sample ? (ok ? status.dataset.healthy : status.dataset.failed) : recent.dataset.missing;
-        bar.title = dateFormat.format(sample?.checkedAt ?? end - slot * period) + " · " + label;
+        bar.title = dateFormat.format(scheduledAt) + " · " + label;
         return bar;
     });
     document.querySelector("#check-strip").replaceChildren(...bars);
     document.querySelector("#window-result").textContent = passed + " / 48 " + recent.dataset.passed + " · " +
-        status.dataset.failed + " " + (bySlot.size - passed) + " · " + recent.dataset.missing + " " + (48 - bySlot.size);
+        status.dataset.failed + " " + failed + " · " + recent.dataset.missing + " " + missing;
     recent.hidden = false;
-}
 
-function showHistory(checks) {
-    showWindow(checks);
-    const newest = checks[0];
-    const count = endpoints.filter(key => newest[key]).length;
-    showLastRun(newest.checkedAt, box.dataset.worker, count + " / " + endpoints.length + " " + status.dataset.passed);
-    const rows = checks.map(check => {
+    const rows = timeline.map(({scheduledAt, sample, ok}) => {
         const row = document.createElement("tr");
-        row.insertCell().textContent = dateFormat.format(check.checkedAt);
+        row.insertCell().textContent = dateFormat.format(scheduledAt);
+        if (!sample) {
+            row.setAttribute("data-missing", "");
+            const cell = row.insertCell();
+            cell.colSpan = endpoints.length;
+            cell.textContent = recent.dataset.missing;
+            return row;
+        }
+        row.dataset.ok = String(ok);
+        row.toggleAttribute("data-failed", !ok);
         for (const key of endpoints) {
             const cell = row.insertCell();
-            cell.textContent = check[key] ? status.dataset.healthy : status.dataset.failed;
-            cell.dataset.ok = String(check[key]);
+            cell.textContent = sample[key] ? status.dataset.healthy : status.dataset.failed;
+            cell.dataset.ok = String(sample[key]);
         }
         return row;
     });
     history.querySelector("tbody").replaceChildren(...rows);
+    issuesOnly.parentElement.hidden = !failed && !missing;
+    if (issuesOnly.parentElement.hidden) issuesOnly.checked = false;
+    filterHistory();
     history.hidden = false;
 }
 
 async function showScheduledRun() {
     box.textContent = status.dataset.checking;
     box.removeAttribute("data-late-run");
-    history.hidden = recent.hidden = true;
-    const checks = await getChecks().catch(() => []);
-    if (checks.length) {
-        showHistory(checks);
+    box.removeAttribute("data-warning");
+    try {
+        const response = await fetch(apiBase + "healthHistory", { ...requestOptions, signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw Error();
+        const payload = await response.json();
+        showHistory(healthWindow(payload));
+        previousHistory = payload;
         return;
+    } catch {
+        // Keep valid results visible through a transient failure. Never persist them across visits.
+        if (previousHistory) {
+            showHistory(healthWindow(previousHistory), true);
+            return;
+        }
     }
 
     try {
@@ -111,12 +114,14 @@ async function showScheduledRun() {
             box.textContent = box.dataset.empty;
             return;
         }
+        const timestamp = Date.parse(run.created_at);
+        if (!Number.isSafeInteger(run.id) || run.id <= 0 || !Number.isFinite(timestamp) || timestamp > Date.now() + 60000) throw Error();
         const link = document.createElement("a");
-        link.href = "https://github.com/yingluom/BilibiliSponsorBlock/actions/runs/" + Number(run.id);
+        link.href = "https://github.com/yingluom/BilibiliSponsorBlock/actions/runs/" + run.id;
         link.textContent = run.status === "completed"
             ? (run.conclusion === "success" ? box.dataset.success : box.dataset.failure)
             : box.dataset.running;
-        showLastRun(Date.parse(run.created_at), "GitHub Actions", link);
+        showLastRun(timestamp, "GitHub Actions", link);
     } catch {
         box.textContent = box.dataset.unavailable;
     }

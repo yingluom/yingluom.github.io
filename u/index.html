@@ -271,8 +271,20 @@ footer a:hover{color:var(--ink)}
 #overview:not(.metric-band) dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);box-shadow:var(--shadow)}
 .skip{position:absolute;left:-999em}.skip:focus{position:static}
 .service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem);margin-left:0}.service h2{margin-top:1.8rem}
-.service #scheduled[data-late-run] {color:var(--signal);font-weight:600}
+.service #scheduled:is([data-late-run],[data-warning]){color:var(--signal);font-weight:600}
 .service #scheduled a{font-weight:400}
+.service .status-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;font-size:.92rem;color:var(--muted)}
+.service .status-actions p{margin:0;font-variant-numeric:tabular-nums}
+.service .status-actions label{margin-inline-start:auto;cursor:pointer}
+.service .status-actions input{accent-color:var(--brand)}
+.service button:disabled{opacity:.6;cursor:wait}
+#self-checks .status-actions{justify-content:space-between;margin:.65rem 0}
+#self-checks tr[data-missing] td:last-child{color:var(--muted);background:var(--surface)}
+#self-checks tr[data-failed]{background:color-mix(in srgb,var(--signal) 6%,var(--card))}
+@media(max-width:480px){
+ .service ul li{flex-direction:column;align-items:stretch;gap:.3rem;padding:.65rem .85rem}
+ .service ul li output{align-self:start}
+}
 #check-window{margin:1.4rem 0}
 #check-strip{display:grid;grid-template-columns:repeat(48,1fr);gap:clamp(1px,.24vw,4px);margin:.6rem 0}
 #check-strip span{height:1.6rem;border-radius:3px;background:var(--line)}
@@ -309,11 +321,12 @@ footer a:hover{color:var(--ink)}
 <nav><a class="brand" href="/"><img src="/icon.png" alt="" width="30" height="30">首页</a><a href="/c/">社区数据</a><a href="/n/">节点测速</a><a href="https://github.com/yingluom/BilibiliSponsorBlock/actions/workflows/service-health.yml">检测历史</a><select id="theme"></select></nav>
 <main class="service"><h1>服务状态</h1><p>从你的浏览器检查社区服务。耗时包含网络往返。</p>
 <ul><li>服务就绪<output id="ready">—</output></li><li>视频标注查询<output id="segments">—</output></li><li>统计与分类汇总<output id="overview">—</output></li></ul>
-<button type="button">重新检测</button><p role="status" id="current" data-checking="检测中…" data-healthy="正常" data-failed="异常" data-offline="连接失败" data-passed="项通过"></p>
-<h2>最近一次自动检测</h2><p id="scheduled" role="status" data-worker="服务端自检" data-empty="尚无定时检测记录。" data-success="通过" data-failure="未通过" data-running="进行中" data-late="上次触发已超过一小时" data-unavailable="无法取得记录，请打开检测历史。">检测中…</p>
+<div class="status-actions"><button type="button" id="refresh">重新检测</button><p role="status" id="current" data-checking="检测中…" data-healthy="正常" data-failed="异常" data-offline="连接失败" data-invalid="返回内容异常" data-passed="项通过"></p></div>
+<h2>最近一次自动检测</h2><p id="scheduled" role="status" data-worker="服务端自检" data-empty="尚无定时检测记录。" data-success="通过" data-failure="未通过" data-running="进行中" data-late="上次触发已超过一小时" data-unavailable="无法取得记录，请打开检测历史。" data-previous="刷新失败，以下为上次获取的记录。" data-missing="最新时段缺少记录">检测中…</p>
 <section id="check-window" hidden data-passed="次全部通过" data-missing="缺少记录">
 <h2>过去 24 小时</h2><p id="window-result"></p><div id="check-strip" aria-hidden="true"></div>
 <p class="window-note">每半小时自检一次，检查服务就绪、视频查询和统计。</p></section>
 <details id="self-checks" hidden><summary>查看最近的自检记录</summary>
+<div class="status-actions"><span>本地时间</span><label hidden><input type="checkbox" id="issues-only"> 仅看异常和缺测</label></div>
 <table><thead><tr><th scope="col">检测时间</th><th scope="col">服务就绪</th><th scope="col">视频标注查询</th><th scope="col">统计与分类汇总</th></tr></thead><tbody></tbody></table>
 </details></main><script type="module" src="/service-status.js"></script></html>

@@ -271,8 +271,20 @@ footer a:hover{color:var(--ink)}
 #overview:not(.metric-band) dl div{padding:1.05rem 1.15rem;border:1px solid var(--line);border-radius:.9rem;background:var(--card);box-shadow:var(--shadow)}
 .skip{position:absolute;left:-999em}.skip:focus{position:static}
 .service{max-width:48rem;margin:auto}.service h1{font-size:clamp(1.85rem,4vw,2.65rem);margin-left:0}.service h2{margin-top:1.8rem}
-.service #scheduled[data-late-run] {color:var(--signal);font-weight:600}
+.service #scheduled:is([data-late-run],[data-warning]){color:var(--signal);font-weight:600}
 .service #scheduled a{font-weight:400}
+.service .status-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;font-size:.92rem;color:var(--muted)}
+.service .status-actions p{margin:0;font-variant-numeric:tabular-nums}
+.service .status-actions label{margin-inline-start:auto;cursor:pointer}
+.service .status-actions input{accent-color:var(--brand)}
+.service button:disabled{opacity:.6;cursor:wait}
+#self-checks .status-actions{justify-content:space-between;margin:.65rem 0}
+#self-checks tr[data-missing] td:last-child{color:var(--muted);background:var(--surface)}
+#self-checks tr[data-failed]{background:color-mix(in srgb,var(--signal) 6%,var(--card))}
+@media(max-width:480px){
+ .service ul li{flex-direction:column;align-items:stretch;gap:.3rem;padding:.65rem .85rem}
+ .service ul li output{align-self:start}
+}
 #check-window{margin:1.4rem 0}
 #check-strip{display:grid;grid-template-columns:repeat(48,1fr);gap:clamp(1px,.24vw,4px);margin:.6rem 0}
 #check-strip span{height:1.6rem;border-radius:3px;background:var(--line)}
