@@ -23,7 +23,7 @@ function selectDownload() {
         link.href=link.dataset.firefoxStore;
         link.textContent=link.dataset.firefox;
     } else if (/Edg\//.test(ua)&&!/Android|Mobile/.test(ua)) {
-        link.href=link.dataset.store;
+        link.href=link.dataset.edgeStore;
         link.textContent=link.dataset.edge;
     } else if (/Chrome\//.test(ua)&&!/Edg|OPR|Android|Mobile/.test(ua)) {
         link.href=link.dataset.store;

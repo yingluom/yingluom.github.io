@@ -113,6 +113,9 @@ h1,h2,h3{line-height:1.18;overflow-wrap:anywhere;letter-spacing:-.03em}
 }
 .store-strip a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
 .store-strip a:hover{color:var(--brand);border-color:var(--brand)}
+.repo-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:.9rem;font-size:.86rem;font-weight:600;color:var(--ink);text-decoration:none}
+.repo-link span{font-size:1.25rem;color:var(--brand);line-height:1}
+.repo-link:hover,.repo-link:focus-visible{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
 
 /* Right-side Broadcast Cue Deck (Theme-native paper/carbon) */
 .cue-deck{
