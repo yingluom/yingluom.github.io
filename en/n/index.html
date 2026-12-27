@@ -327,7 +327,12 @@ footer a:hover{color:var(--ink)}
 #runSpeedtest,#addNodeForm button{background:var(--brand);color:var(--brand-ink);border-color:transparent;font-weight:650}
 #runSpeedtest:hover:not(:disabled),#addNodeForm button:hover:not(:disabled){opacity:.9}
 button:disabled{opacity:.5;cursor:not-allowed}
-.speedtest-add input{flex:1 1 18rem;min-width:0;padding:.48rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink);font:inherit}
+.speedtest-add input[type=url]{flex:1 1 18rem;min-width:0;padding:.48rem .75rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink);font:inherit}
+.speedtest-add label{flex-basis:100%}
+.speedtest-main label{cursor:pointer}
+.speedtest-main input[type=checkbox]{accent-color:var(--brand)}
+.speedtest-note,.saved-node{display:block;color:var(--muted);font-size:.86rem}
+#storage-warning{color:var(--signal)}
 #speedtestStatus textarea{display:block;max-width:100%;width:100%;min-height:6rem}
 #speedtestStatus{overflow-wrap:anywhere;min-height:1.5em;font-size:.92rem;color:var(--muted)}
 .speedtest-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow-x:auto;box-shadow:var(--shadow)}
@@ -336,6 +341,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .speedtest-table th{font-size:.86rem;font-weight:650;color:var(--muted);background:color-mix(in srgb,var(--soft) 55%,var(--surface));white-space:nowrap}
 .speedtest-table td:nth-child(2),.speedtest-table td:nth-child(3),.speedtest-table td:nth-child(4),.speedtest-table td:nth-child(5),.speedtest-table td:nth-child(6){white-space:nowrap}
 .speedtest-table td:first-child code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;word-break:break-all}
+.speedtest-table summary{cursor:pointer}
+.speedtest-table details[open] summary{margin-bottom:.4rem}
 .speedtest-table tr:last-child td{border-bottom:none}
 .speedtest-table tr[data-fastest="true"]{background:color-mix(in srgb,var(--hero) 48%,var(--surface))}
 .latency-cell{display:inline-flex;align-items:center;gap:.5rem}
@@ -347,7 +354,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .speedtest-badge[data-state="fastest"]{background:var(--brand);color:var(--brand-ink);border-color:transparent}
 .speedtest-badge[data-state="ok"]{color:var(--brand);border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface))}
 .speedtest-badge[data-state="offline"]{color:var(--muted);background:var(--soft)}
-.speedtest-actions{display:flex;flex-wrap:nowrap;gap:.45rem}
+.speedtest-actions{display:flex;flex-wrap:wrap;gap:.45rem}
 .speedtest-actions button{padding:.32rem .7rem;font-size:.85rem;white-space:nowrap}
 @media(max-width:680px){.speedtest-table thead{display:none}.speedtest-table tr{display:grid;gap:.25rem;padding:.75rem .25rem;border-bottom:1px solid var(--line)}.speedtest-table tr:last-child{border-bottom:none}.speedtest-table td{border-bottom:none;padding:.18rem .8rem;white-space:normal}}
 @media(max-width:680px){
@@ -362,16 +369,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <nav><a class="brand" href="/en/"><img src="/icon.png" alt="" width="30" height="30">Home</a><a href="/en/c/">Community data</a><a href="/en/u/">Service status</a><a href="/s">Leaderboard</a><select id="theme"></select></nav>
 <main class="service speedtest-main"><h1>Node speedtest</h1><p>Measures /api/ready and segment lookup latency directly from your browser. Only your browser sees the test results.</p>
 <div class="speedtest-controls">
-<button type="button" id="runSpeedtest">Run speedtest</button>
+<button type="button" id="runSpeedtest" data-single="Run speedtest" data-all="Test all nodes">Run speedtest</button>
 <button type="button" id="copyFastest" disabled>Copy fastest URL</button>
 <button type="button" id="copyJson" disabled>Copy sorted JSON</button>
 <button type="button" id="resetNodes">Reset list</button>
 </div>
 <label><input id="includeLocal" autocomplete="off" type="checkbox"> Include local mirror (127.0.0.1)</label>
-<form class="speedtest-add" id="addNodeForm"><input id="customNodeUrl" data-invalid="Use HTTPS, or HTTP on localhost or your LAN. Omit credentials, query parameters and fragments." type="url" placeholder="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" aria-label="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" required><button type="submit">Add & test</button></form>
+<p id="node-privacy" class="speedtest-note">Only the primary server is tested on load. Adding a URL or selecting the local mirror tests that node alone. Saved URLs are tested on request. Results expire after 5 minutes.</p>
+<form class="speedtest-add" id="addNodeForm" autocomplete="off">
+<input id="customNodeUrl" data-invalid="Use HTTPS, or HTTP on localhost or your LAN. Omit credentials, query parameters and fragments." type="url" placeholder="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" aria-label="Add custom or mirror URL (e.g. http://127.0.0.1:8765/readonly or https://...)" aria-describedby="node-privacy" required><button type="submit">Add & test</button>
+<label><input type="checkbox" id="rememberNode" autocomplete="off"> Remember new URL in this browser</label>
+</form>
+<p id="storage-warning" role="status" hidden>The browser could not update saved URLs. Changes apply to this page only.</p>
 <p role="status" id="speedtestStatus" data-manual-copy="Copy the selected text below." data-testing="Testing…" data-copied="Copied" data-json-hint="Copied JSON is sorted by lookup latency from fastest to slowest for custom clients."></p>
-<div class="speedtest-card"><table class="speedtest-table" data-role-primary="Official primary" data-role-mirror="Local / NAS mirror" data-role-custom="Custom node" data-fastest="Fastest" data-ok="Available" data-offline="Unreachable" data-copy="Copy URL" data-copied="Copied" data-remove="Remove">
+<div class="speedtest-card"><table class="speedtest-table" data-role-primary="Official primary" data-role-mirror="Local / NAS mirror" data-role-custom="Custom node" data-fastest="Fastest" data-ok="Available" data-offline="Unreachable" data-copy="Copy URL" data-copied="Copied" data-remove="Remove" data-retry="Test node" data-stored="Saved" data-waiting="Not tested">
 <thead><tr><th>Node</th><th>Role</th><th>Ready</th><th>Lookup</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="speedtestBody"></tbody>
 </table></div>
+<p><a href="/en/data/">Offline snapshot →</a></p>
 </main><script type="module" src="/speedtest.js"></script></html>

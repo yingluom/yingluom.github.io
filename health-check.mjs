@@ -52,21 +52,62 @@ export function validOverview(data) {
     });
 }
 
+export const sampleLookup = "segments?bv=BV111421b7mp&cid=1616064807";
+export function classifyLookup(rows, community = true) {
+    if (!Array.isArray(rows)) return "invalid";
+    if (!rows.length) return "empty";
+    // Point highlights and full-video labels are the two legal zero-length actions.
+    const validRange = (start, end, action) => Number.isFinite(start) && start >= 0 && Number.isFinite(end) &&
+        (action === "poi" ? end === start : action === "full" ? start === 0 && end === 0 : end > start);
+    if (community) {
+        return rows.every(row => row?.videoID === "BV111421b7mp" &&
+            (row.cid === undefined || row.cid === "1616064807" || row.cid === 1616064807) &&
+            validRange(row.startTime, row.endTime, row.actionType)) ? "ok" : "invalid";
+    }
+    if (!rows.every(row => typeof row?.videoID === "string" && /^BV[a-zA-Z0-9]{10}$/.test(row.videoID) && Array.isArray(row.segments))) return "invalid";
+    if (rows.every(row => !row.segments.length)) return "empty";
+    return rows.every(row => row.segments.every(item => {
+        const range = item?.segment;
+        return Array.isArray(range) && range.length === 2 && validRange(range[0], range[1], item.actionType);
+    })) ? "ok" : "invalid";
+}
+
+export function classifyReady(data) {
+    if (data?.ready === false) return "notReady";
+    if (data?.ready !== true) return "invalid";
+    if (data.readOnly === true) return "readOnly";
+    return data.readOnly === undefined || data.readOnly === false ? "ok" : "invalid";
+}
+
+export function checkLabel(reason, locale) {
+    const translations = {
+        readOnly: ["只读", "唯讀", "Read-only", "読み取り専用"],
+        notReady: ["未就绪", "尚未就緒", "Not ready", "準備中"],
+        limited: ["请求受限，请稍后再试", "請求受限，請稍後再試", "Rate limited. Try later.", "制限中。しばらくお待ちください"],
+        timeout: ["请求超时", "請求逾時", "Timed out", "タイムアウト"],
+        empty: ["无测试样本", "無測試樣本", "No sample", "サンプルなし"],
+        invalid: ["返回内容异常", "回傳內容異常", "Invalid response", "応答形式が不正です"],
+        network: ["连接失败", "連線失敗", "Connection failed", "接続失敗"],
+    };
+    return translations[reason]?.[["zh-CN", "zh-TW", "en", "ja"].indexOf(locale)] ?? reason;
+}
+
 const probes = [
-    ["ready", "ready", data => data.ready === true && data.readOnly === false],
-    ["segments", "segments?bv=BV111421b7mp&cid=1616064807", data => Array.isArray(data) && data.some(row =>
-        row.videoID === "BV111421b7mp" && Number.isFinite(row.startTime) && row.endTime > row.startTime)],
-    ["overview", "overview", data => validOverview(data) && data.totals.segments > 0],
+    ["ready", "ready", data => data?.ready === true && data.readOnly === undefined ? "invalid" : classifyReady(data)],
+    ["segments", sampleLookup, data => classifyLookup(data)],
+    ["overview", "overview", data => validOverview(data) && data.totals.segments > 0 ? "ok" : "invalid"],
 ];
 export async function checkServices() {
-    return Promise.all(probes.map(async ([id,path,valid]) => {
+    return Promise.all(probes.map(async ([id,path,classify]) => {
         const start = performance.now();
-        let code = null;
+        let code = null, reason;
         try {
             const response = await fetch(apiBase+path, {signal:AbortSignal.timeout(10000),credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"});
             code = response.status;
-            const ok = response.ok && valid(await response.json());
-            return {id,ok,code:response.status,ms:Math.round(performance.now()-start)};
-        } catch { return {id,ok:false,code,ms:Math.round(performance.now()-start)}; }
+            reason = response.ok ? classify(await response.json()) : code === 429 ? "limited" : "HTTP " + code;
+        } catch (error) {
+            reason = error.name === "TimeoutError" ? "timeout" : code ? "invalid" : "network";
+        }
+        return {id,ok:reason === "ok",code,reason,ms:Math.round(performance.now()-start)};
     }));
 }

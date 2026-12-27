@@ -1,7 +1,7 @@
 import "./theme.js";
 import { apiBase, validOverview } from "./health-check.mjs";
 async function fillTotals(){
-    const response=await fetch(apiBase+"overview",{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(8000)});
+    const response=await fetch(apiBase+"overview",{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(8000)});
     if(!response.ok)throw Error();
     const data=await response.json();
     if(!validOverview(data))throw Error();
@@ -10,10 +10,22 @@ async function fillTotals(){
     const fmt=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:1});
     document.querySelectorAll("#overview dd").forEach((e,i)=>e.textContent=fmt.format(values[i]));
 }
-void fillTotals().catch(()=>{
-    const status=document.querySelector("#overview [role=status]");
-    if(status)status.hidden=false;
-});
+const retry = document.querySelector("#retry-totals");
+async function refreshTotals() {
+    const status = document.querySelector("#overview [role=status]");
+    if (!status) return;
+    if (retry) retry.disabled = true;
+    try {
+        await fillTotals();
+        status.hidden = true;
+    } catch {
+        status.hidden = false;
+    } finally {
+        if (retry) retry.disabled = false;
+    }
+}
+retry?.addEventListener("click", refreshTotals);
+void refreshTotals();
 
 function selectDownload() {
     const link=document.querySelector("#browser-download");

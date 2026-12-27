@@ -28,6 +28,31 @@ const categoryLabels = {
 };
 const languageIndex = ["zh-CN","zh-TW","en","ja"].indexOf(locale);
 let data;
+let loadedAt, midnight, failed = false;
+const dataDay = document.querySelector("#data-day");
+const todayLabels = [...document.querySelectorAll("#daily dt[data-past]")].map(dt => [dt, dt.textContent]);
+const beijingTime = ms => new Date(ms + 8 * 3600_000).toISOString();
+function showTimestamp() {
+    if (!data) return;
+    clearTimeout(midnight);
+    const now = Date.now();
+    const date = beijingTime(now).slice(0, 10);
+    const stale = data.today !== date;
+    dataDay.hidden = !stale;
+    dataDay.textContent = data.today;
+    for (const [dt, normal] of todayLabels) dt.textContent = stale ? dt.dataset.past : normal;
+    const stamp = beijingTime(loadedAt).slice(0, 16).replace("T", " ");
+    const parts = [status.dataset.fetched + " " + stamp, status.dataset.zone];
+    if (failed) parts.push(status.dataset.error + " " + status.dataset.previous);
+    else if (stale) parts.push(status.dataset.stale);
+    status.toggleAttribute("data-error-shown", failed || stale);
+    status.textContent = parts.join(" · ");
+    // Relabel the cards at Beijing midnight, without any background network polling.
+    if (!stale) midnight = setTimeout(showTimestamp, Date.parse(date + "T00:00:00+08:00") + 86400_000 - now);
+}
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !button.disabled) showTimestamp();
+});
 function setNumbers(selector, values) {
     document.querySelectorAll(selector).forEach((cell,i)=>{cell.textContent=numbers.format(values[i]);});
 }
@@ -104,6 +129,7 @@ function renderTrend() {
     document.querySelector("tbody").replaceChildren(...rows);
 }
 async function refresh() {
+    clearTimeout(midnight);
     button.disabled=true;
     status.removeAttribute("data-error-shown");
     status.textContent=status.dataset.loading;
@@ -132,10 +158,14 @@ async function refresh() {
             return li;
         });
         document.querySelector("#categories").replaceChildren(...items);
-        status.textContent=data.today+" · "+status.dataset.zone;
+        loadedAt = Date.now();
+        failed = false;
+        showTimestamp();
     } catch {
+        failed = true;
         status.setAttribute("data-error-shown", "");
-        status.textContent=data ? data.today+" · "+status.dataset.zone+" · "+status.dataset.error+" "+status.dataset.previous : status.dataset.error;
+        if (data) showTimestamp();
+        else status.textContent = status.dataset.error;
     } finally {button.disabled=false;}
 }
 button.addEventListener("click",refresh);

@@ -358,8 +358,9 @@ dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);
 }
 </style>
     <nav><a class="brand" href="/"><img src="/icon.png" alt="" width="30" height="30">首页</a><a href="/s">贡献排行</a><a href="/a">历史标注</a><a href="/n/">节点测速</a><a href="/u/">服务状态</a><select id="theme"></select></nav><main>
-    <div class="stats-head"><h1>社区数据</h1><p role="status" data-error="暂时无法读取，请稍后重试。" data-zone="北京时间" data-loading="正在读取…" data-previous="保留上次数据。">正在读取…</p><button id="refresh" type="button">刷新</button></div>
-    <dl id="daily"><div><dt>今日提交片段</dt><dd>—</dd></div><div><dt>今日跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div><div><dt>今日提交者</dt><dd>—</dd></div></dl><h2>全站累计</h2><dl id="totals"><div><dt>已收录片段</dt><dd>—</dd></div><div><dt>提交者</dt><dd>—</dd></div><div><dt>上报跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div></dl>
+    <div class="stats-head"><h1>社区数据</h1><p role="status" data-error="暂时无法读取，请稍后重试。" data-zone="北京时间" data-loading="正在读取…" data-previous="保留上次数据。" data-fetched="读取时间" data-stale="统计日期已过，请刷新。">正在读取…</p><button id="refresh" type="button">刷新</button></div>
+    <h2 id="data-day" hidden></h2>
+    <dl id="daily"><div><dt data-past="提交片段">今日提交片段</dt><dd>—</dd></div><div><dt data-past="上报跳过">今日跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div><div><dt data-past="提交者">今日提交者</dt><dd>—</dd></div></dl><h2>全站累计</h2><dl id="totals"><div><dt>已收录片段</dt><dd>—</dd></div><div><dt>提交者</dt><dd>—</dd></div><div><dt>上报跳过</dt><dd>—</dd></div><div><dt>节省分钟</dt><dd>—</dd></div></dl>
     <h2>每日趋势</h2><div class="trend-controls"><label><select id="range" aria-label="每日趋势"><option value="7">7 天</option><option value="14">14 天</option></select></label>
     <select id="metric" aria-label="每日趋势 · 社区数据"><option value="submissions">提交片段</option><option value="skips">上报跳过</option><option value="savedMs">节省分钟</option><option value="contributors">提交者</option></select>
     <button type="button" id="export-trend" disabled>导出每日数据 CSV</button></div>

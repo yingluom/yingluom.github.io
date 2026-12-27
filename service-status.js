@@ -1,5 +1,5 @@
 import "./theme.js";
-import { checkServices, apiBase, healthWindow } from "./health-check.mjs";
+import { checkServices, checkLabel, apiBase, healthWindow } from "./health-check.mjs";
 
 const locale = document.documentElement.lang;
 const button = document.querySelector("#refresh");
@@ -18,10 +18,10 @@ async function showBrowserChecks() {
     const results = await checkServices();
     for (const result of results) {
         const output = document.getElementById(result.id);
-        const label = result.ok ? status.dataset.healthy : !result.code ? status.dataset.offline :
-            result.code >= 200 && result.code < 300 ? status.dataset.invalid : status.dataset.failed + " · HTTP " + result.code;
+        const label = result.ok ? status.dataset.healthy : checkLabel(result.reason, locale);
         output.textContent = label + " · " + result.ms + " ms";
         output.dataset.ok = String(result.ok);
+        output.dataset.reason = result.reason;
     }
     status.textContent = new Date().toLocaleTimeString(locale) + " · " +
         results.filter(result => result.ok).length + " / " + results.length + " " + status.dataset.passed;

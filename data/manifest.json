@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-12",
+  "bytes": 6813007,
+  "rows": 389978,
+  "sha256": "13ac20cc1ca80bab77432e8b04c180e3b514854fc1f3f8cbb8f398f7b8210f6f",
+  "origins": [
+    "https://yingluom.github.io",
+    "https://bsbc.pages.dev"
+  ],
+  "archive": "/data/2026-12-12.zip",
+  "source": "https://github.com/yingluom/BilibiliSponsorBlock/releases/tag/data-2026-12-12",
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "attribution": "BilibiliSponsorBlock / 小电视空降助手 & community contributors"
+}

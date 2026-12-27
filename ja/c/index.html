@@ -358,8 +358,9 @@ dl div{overflow-wrap:anywhere;padding:1.05rem 1.15rem;background:var(--surface);
 }
 </style>
     <nav><a class="brand" href="/ja/"><img src="/icon.png" alt="" width="30" height="30">ホーム</a><a href="/s">貢献ランキング</a><a href="/a">過去の区間データ</a><a href="/ja/n/">速度測定</a><a href="/ja/u/">稼働状況</a><select id="theme"></select></nav><main>
-    <div class="stats-head"><h1>コミュニティ統計</h1><p role="status" data-error="読み込めませんでした。後でもう一度お試しください。" data-zone="北京時間" data-loading="読み込み中…" data-previous="前回のデータを表示しています。">読み込み中…</p><button id="refresh" type="button">更新</button></div>
-    <dl id="daily"><div><dt>今日の投稿区間</dt><dd>—</dd></div><div><dt>今日のスキップ</dt><dd>—</dd></div><div><dt>節約した分数</dt><dd>—</dd></div><div><dt>今日の投稿者</dt><dd>—</dd></div></dl><h2>累計</h2><dl id="totals"><div><dt>収録区間</dt><dd>—</dd></div><div><dt>投稿者</dt><dd>—</dd></div><div><dt>報告されたスキップ</dt><dd>—</dd></div><div><dt>節約した分数</dt><dd>—</dd></div></dl>
+    <div class="stats-head"><h1>コミュニティ統計</h1><p role="status" data-error="読み込めませんでした。後でもう一度お試しください。" data-zone="北京時間" data-loading="読み込み中…" data-previous="前回のデータを表示しています。" data-fetched="取得時刻" data-stale="過去の日付のデータです。更新してください。">読み込み中…</p><button id="refresh" type="button">更新</button></div>
+    <h2 id="data-day" hidden></h2>
+    <dl id="daily"><div><dt data-past="投稿区間">今日の投稿区間</dt><dd>—</dd></div><div><dt data-past="報告されたスキップ">今日のスキップ</dt><dd>—</dd></div><div><dt>節約した分数</dt><dd>—</dd></div><div><dt data-past="投稿者">今日の投稿者</dt><dd>—</dd></div></dl><h2>累計</h2><dl id="totals"><div><dt>収録区間</dt><dd>—</dd></div><div><dt>投稿者</dt><dd>—</dd></div><div><dt>報告されたスキップ</dt><dd>—</dd></div><div><dt>節約した分数</dt><dd>—</dd></div></dl>
     <h2>日別推移</h2><div class="trend-controls"><label><select id="range" aria-label="日別推移"><option value="7">7 日</option><option value="14">14 日</option></select></label>
     <select id="metric" aria-label="日別推移 · コミュニティ統計"><option value="submissions">投稿区間</option><option value="skips">報告されたスキップ</option><option value="savedMs">節約した分数</option><option value="contributors">投稿者</option></select>
     <button type="button" id="export-trend" disabled>日別 CSV を保存</button></div>
